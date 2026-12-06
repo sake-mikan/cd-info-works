@@ -69,6 +69,6 @@
 - MusicBrainzのAPIは非商用利用と商用利用で条件が異なります。データも、コアデータはCC0、ジャンルの関連づけなどの補足データはCC BY-NC-SA 3.0です。アプリは連絡先付きのUser-Agentとリクエスト間隔を使います。[API](https://musicbrainz.org/doc/MusicBrainz_API) · [データライセンス](https://musicbrainz.org/doc/MusicBrainz_Database) · [アクセス間隔](https://musicbrainz.org/doc/MusicBrainz_API/Rate_Limiting)
 - Cover Art Archiveの画像は各権利者が著作権を持ちます。画像の公開や再配布には、その画像に適用される条件を確認してください。[Cover Art Archive](https://coverartarchive.org/)
 - freedb日本語とCD Info Masterには曲情報の読み取りで接続します。 [freedb日本語](http://freedbtest.dyndns.org/test.html) · [CD Info Master](https://cdinfo-master.com/)
-- AccurateRipのデータベース照合と補正値の自動取得は、対応版でのみ使います。データベースへの第三者アプリからの接続には、運営元Illustrateとの事前合意が必要です。CD Info Worksは2026年12月4日に、照合と補正値一覧の取得について運営元から許可を得ています。商用利用には別途ライセンスが必要です。 [AccurateRipの第三者アクセス条件](https://www.accuraterip.com/3rdparty-access.htm)
+- AccurateRipのデータベース照合と補正値の自動取得に使います。データベースへの第三者アプリからの接続には、運営元Illustrateとの事前合意が必要です。CD Info Worksは2026年12月4日に、照合と補正値一覧の取得について運営元から許可を得ています。商用利用には別途ライセンスが必要です。 [AccurateRipの第三者アクセス条件](https://www.accuraterip.com/3rdparty-access.htm)
 - PlayerとMusic Center for PCは、手元のファイルを読み取る場合に限って利用します。元アプリ、そのデータベース、取得済みメタデータ、画像は同梱しません。Gracenoteに直接接続する機能はありません。ローカルファイルに入っているタグや画像にも元の提供条件が適用される場合があります。利用する版の条件を確認してください。[VUPlayerの旧製品案内](https://www.vuplayer.com/legacy.html#player) · [Sonyの製品案内](https://support.sony.jp/electronics/support/articles/MC4PC020001) · [Sonyの旧版使用許諾](https://support.sony.jp/electronics/support/articles/MC4PC010003)
 - アプリが接続する先と送信内容は[通信とローカル保存](PRIVACY.md)に記載しています。

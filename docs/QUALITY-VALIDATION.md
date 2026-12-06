@@ -2,7 +2,7 @@
 
 ## 1.0.0のAccurateRipなし構成
 
-`EnableAccurateRip=false` でビルドすると、AccurateRip照合、CRC計算、ドライブ補正値の自動取得を省きます。読取オフセットの手入力、PCMのSHA-256、Test & Copy、WAVの再読込・変換、通常の取り込みログとログ閲覧は使えます。既存の検証ログも開けます。以下のAccurateRipに関する記述と実CDの照合結果は、機能を搭載した開発版・対応版のものです。
+公開している配布版にはAccurateRip照合を搭載しています。開発用に `EnableAccurateRip=false` でビルドすると、AccurateRip照合、CRC計算、ドライブ補正値の自動取得を省きます。読取オフセットの手入力、PCMのSHA-256、Test & Copy、WAVの再読込・変換、通常の取り込みログとログ閲覧は使えます。既存の検証ログも開けます。以下のAccurateRipに関する記述と実CDの照合結果は、機能を搭載した構成のものです。
 
 ## 改善内容
 

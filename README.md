@@ -4,7 +4,7 @@ CD Info Worksは、音楽CDの取り込み・再生、読み取り結果の照�
 
 [ダウンロードと動作環境](#ダウンロードと動作環境) · [使い始めるには](#使い始めるには) · [English summary](#english-summary) · [CD Info Master Project](https://cdinfo-master.com/)
 
-- **Test & CopyとPCMのSHA-256**で、曲ごとの読み取り結果を確認できます。AccurateRip v1／v2のデータベース照合は対応版で使えます。
+- **Test & CopyとPCMのSHA-256**で、曲ごとの読み取り結果を確認できます。AccurateRip v1／v2のデータベース照合と、ドライブの読取オフセットの自動取得にも対応しています。
 - **複数の取得元から集めた曲情報**を見比べて、曲名やクレジットを項目ごとに選べます。
 - **FLAC、ALAC、MP3、AAC-LC、WAV、WMA**で保存でき、WAVまたはFLACのCUEイメージも作成できます。
 - **保存済みの音楽ファイル**のタグやジャケットを、音声を再エンコードせずに編集できます。
@@ -14,11 +14,9 @@ CD Info Worksは、音楽CDの取り込み・再生、読み取り結果の照�
 
 配布ファイルは `CDInfoWorks-1.0.0-win-x64.zip` です。同じページの `.zip.sha256` でZIPのSHA-256を照合できます。 [GitHub Releases](https://github.com/sake-mikan/cd-info-works/releases/latest)
 
-ファイル名が `-no-accuraterip.zip` で終わる版では、AccurateRip照合とドライブ補正値の自動取得を省いています。読取オフセットは「CD読取設定」で手入力できます。
-
 - Windows 11 x64。.NETランタイムは配布ZIPに同梱しています。
 - 音楽CDの取り込み・再生には光学ドライブが必要です。
-- 曲情報やジャケット、FFmpegの自動取得にはインターネット接続を使います。AccurateRip照合も対応版で通信します。
+- 曲情報やジャケット、FFmpegの自動取得にはインターネット接続を使います。AccurateRip照合とドライブ補正値の取得でも通信します。
 
 ## 使い始めるには
 
@@ -27,7 +25,7 @@ CD Info Worksは、音楽CDの取り込み・再生、読み取り結果の照�
 3. 候補が見つかったら、候補リストで使う取得元にチェックを入れます。項目ごとの表記は、曲一覧や「アルバム詳細」で選べます。「ファイル名・タグの確認」で保存内容を確認できます。
 4. 保存形式を選び、「リッピング開始」を押します。初回に指定した保存先は次回も使えます。
 
-曲情報の自動検索は「設定」→「CDDB設定」で取得元ごとに切り替えられます。MusicBrainzは初期設定のまま検索できます。読取オフセット、Test & Copy、検証ログは「CD読取設定」にあります。AccurateRip対応版では、同じタブで保存後の自動照合も設定できます。アプリ内の「ヘルプ」→「使い方」からも手順を確認できます。
+曲情報の自動検索は「設定」→「CDDB設定」で取得元ごとに切り替えられます。MusicBrainzは初期設定のまま検索できます。読取オフセット、Test & Copy、検証ログは「CD読取設定」にあります。保存後のAccurateRip自動照合も同じタブで設定できます。アプリ内の「ヘルプ」→「使い方」からも手順を確認できます。
 
 ### FFmpegの初回セットアップ
 
@@ -47,8 +45,8 @@ Music Center for PCのタグを使って取り込んだあと、元の音声フ�
 ### CDの読み取りと検証
 
 - **ドライブ検出とCD再生**。起動時に読み取れる音楽CDを探します。ドライブの切り替え、一覧の更新、CDの取り出しができます。「ディスク情報」には曲ごとの開始・終了LBAとリードアウトを表示し、TOCをコピーできます。曲名をダブルクリックすると再生が始まり、シーク、一時停止、曲送り、シャッフル、リピート、音量調整、消音を操作できます。
-- **再読み取りと補正**。読み取ったPCMをブロックごとに比べ、一致しない箇所はセクター単位でも読み直します。読取オフセットの手入力とPCMのバイト順反転に対応します。AccurateRip対応版ではドライブの補正値を自動取得できます。ドライブに応じて、キャッシュ対策、C2エラー情報、重複区間を使った読み取り位置の補正、ディスクの先頭・終端付近の追加読み取りも選べます。
-- **取り込み結果の検証**。Test & Copyでは音声を別々に読み取り、PCMのSHA-256を比較します。設定で検証ログをアルバムフォルダに保存し、後から確認できます。AccurateRip対応版では、保存後に自動または手動でv1／v2を照合し、曲ごとの結果、CRC、一致報告数を表示します。
+- **再読み取りと補正**。読み取ったPCMをブロックごとに比べ、一致しない箇所はセクター単位でも読み直します。読取オフセットの手入力とPCMのバイト順反転に対応します。ドライブの補正値はAccurateRipの一覧から自動取得できます。ドライブに応じて、キャッシュ対策、C2エラー情報、重複区間を使った読み取り位置の補正、ディスクの先頭・終端付近の追加読み取りも選べます。
+- **取り込み結果の検証**。Test & Copyでは音声を別々に読み取り、PCMのSHA-256を比較します。設定で検証ログをアルバムフォルダに保存し、後から確認できます。AccurateRipでは、保存後に自動または手動でv1／v2を照合し、曲ごとの結果、CRC、一致報告数を表示します。
 - **CUEイメージとCD-Extra**。音声トラックを1本のWAVまたはFLACとCUEシートに保存できます。ドライブで読み取れたプリギャップや1曲目の前の隠し音声も含められます。CD-Extraでは、境界を確認できた先頭の音声セッションを取り込めます。
 
 ### 曲情報とジャケット
@@ -120,7 +118,7 @@ macOSやLinuxへの対応を検討しています。
 
 CD Info Works is a standalone audio CD ripper, player, and tag editor for Windows 11 x64, maintained by the CD Info Master Project. It supports independent Test & Copy, PCM SHA-256 checksums, and side-by-side metadata comparison. Sources include MusicBrainz, Japanese freedb, locally saved Player 2.4 data, and the optional CD Info Master service. You can also import tags and embedded artwork from files ripped with Music Center for PC.
 
-AccurateRip-enabled builds support v1/v2 database verification and automatic drive offset lookup. The `-no-accuraterip.zip` build uses a manually entered drive offset and retains local verification.
+It also supports AccurateRip v1/v2 database verification and automatic drive offset lookup, with permission from the AccurateRip operator.
 
 Rip to FLAC, ALAC, MP3 (LAME), AAC-LC, WAV, WMA Standard, or WMA Lossless, or create a CUE sheet with a single WAV or FLAC image. The tag editor supports MP3, FLAC, M4A, WAV, and WMA without re-encoding the audio.
 
