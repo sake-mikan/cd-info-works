@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <Product>CD Info Works</Product>
+    <Company>CD Info Master Project</Company>
+    <Version>1.0.0</Version>
+    <InformationalVersion Condition="'$(EnableAccurateRip)' != 'true'">$(Version)-local-verification</InformationalVersion>
+    <AssemblyTitle>CD Info Works</AssemblyTitle>
+    <ApplicationIcon>Assets/CDInfoWorks.ico</ApplicationIcon>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(OS)' == 'Windows_NT'">
+    <LameHostCompiler>$(WINDIR)\Microsoft.NET\Framework\v4.0.30319\csc.exe</LameHostCompiler>
+    <LameHostOutput>$(BaseIntermediateOutputPath)lame-hosts</LameHostOutput>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="CDInfoWorks.Tests" />
+    <Compile Remove="EncoderHost/LameDllHost.cs" />
+    <AvaloniaResource Include="Assets/CDInfoWorks.ico" />
+    <None Update="Language/*.json;Language/README.md" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Language/en.json;Language/ja.json" LogicalName="CDInfoWorks.Desktop.Language.%(Filename)%(Extension)" />
+    <ProjectReference Include="../CDInfoWorks.Application/CDInfoWorks.Application.csproj" />
+    <ProjectReference Include="../CDInfoWorks.Infrastructure/CDInfoWorks.Infrastructure.csproj" />
+    <ProjectReference Include="../CDInfoWorks.Platform.Windows/CDInfoWorks.Platform.Windows.csproj" />
+    <PackageReference Include="Avalonia" Version="12.1.6" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.1.6" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.6" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(OS)' == 'Windows_NT'">
+    <None Include="$(LameHostOutput)/LameDllHost-x86.exe" Link="tools/LameDllHost-x86.exe" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="$(LameHostOutput)/LameDllHost-x64.exe" Link="tools/LameDllHost-x64.exe" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="BuildLameDllHosts" BeforeTargets="AssignTargetPaths" Condition="'$(OS)' == 'Windows_NT' and '$(DesignTimeBuild)' != 'true'"
+          Inputs="EncoderHost/LameDllHost.cs;$(MSBuildProjectFullPath)"
+          Outputs="$(LameHostOutput)/LameDllHost-x86.exe;$(LameHostOutput)/LameDllHost-x64.exe">
+    <MakeDir Directories="$(LameHostOutput)" />
+    <Exec Command="&quot;$(LameHostCompiler)&quot; /nologo /optimize+ /warnaserror+ /platform:x86 /out:&quot;$(LameHostOutput)\LameDllHost-x86.exe&quot; &quot;$(MSBuildProjectDirectory)\EncoderHost\LameDllHost.cs&quot;" />
+    <Exec Command="&quot;$(LameHostCompiler)&quot; /nologo /optimize+ /warnaserror+ /platform:x64 /out:&quot;$(LameHostOutput)\LameDllHost-x64.exe&quot; &quot;$(MSBuildProjectDirectory)\EncoderHost\LameDllHost.cs&quot;" />
+  </Target>
+</Project>

@@ -1,0 +1,208 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:CDInfoWorks.Desktop.ViewModels"
+        xmlns:localization="using:CDInfoWorks.Desktop.Localization"
+        x:Class="CDInfoWorks.Desktop.Views.SettingsWindow" x:DataType="vm:SettingsViewModel"
+        Title="{Binding Title}" Width="780" Height="720" MinWidth="620" MinHeight="380"
+        WindowStartupLocation="CenterOwner" Background="{DynamicResource StudioBackground}">
+  <Grid RowDefinitions="*,Auto" Margin="18" RowSpacing="12">
+    <TabControl Name="SettingsTabs">
+      <TabItem Header="{Binding GeneralLabel}">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled" Padding="0,0,19,0">
+          <StackPanel Spacing="9" Margin="0,10,0,0">
+            <TextBlock Text="{Binding LanguageSettingLabel}" />
+            <ComboBox ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="localization:UiLanguage"><TextBlock Text="{Binding Name}" /></DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+            <TextBlock Text="{Binding ThemeLabel}" />
+            <ComboBox x:Name="ThemePicker" ItemsSource="{Binding Themes}" SelectedItem="{Binding SelectedTheme, Mode=TwoWay}">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:ThemeOption"><TextBlock Text="{Binding Name}" /></DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+            <CheckBox x:Name="IncludeCoverSetting" Content="{Binding CoverLabel}" IsChecked="{Binding IncludeCover}" />
+            <TextBlock Text="{Binding CompletionGroupLabel}" FontWeight="SemiBold" Margin="0,4,0,0" />
+            <CheckBox Content="{Binding SoundLabel}" IsChecked="{Binding PlayCompletionSound}" />
+            <CheckBox Content="{Binding EjectLabel}" IsChecked="{Binding EjectAfterRip}" />
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+      <TabItem x:Name="CdReadingTab" Header="{Binding CdReadingTabLabel}">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled" Padding="0,0,19,0">
+          <StackPanel Spacing="9" Margin="0,10,0,0">
+            <TextBlock Text="{Binding SelectedDriveLabel}" Classes="secondary" TextWrapping="Wrap" />
+            <Grid ColumnDefinitions="Auto,120" ColumnSpacing="12">
+              <TextBlock Text="{Binding OffsetLabel}" VerticalAlignment="Center" />
+              <TextBox Grid.Column="1" x:Name="ReadOffsetSetting" Text="{Binding ReadOffset, Mode=TwoWay}"
+                       AutomationProperties.Name="{Binding OffsetLabel}" />
+            </Grid>
+            <TextBlock Text="{Binding OffsetSettingsHint}" Classes="secondary" TextWrapping="Wrap" />
+            <CheckBox x:Name="SwapSampleBytesSetting" Content="{Binding ByteSwapLabel}" IsChecked="{Binding SwapSampleBytes}" />
+            <TextBlock Text="{Binding VerifyGroupLabel}" FontWeight="SemiBold" Margin="0,4,0,0" />
+            <CheckBox Content="{Binding AutoVerifyLabel}" IsChecked="{Binding AutoVerify}" IsVisible="{Binding HasAccurateRip}" />
+            <CheckBox Content="{Binding IndependentTestLabel}" IsChecked="{Binding IndependentTest}" />
+            <CheckBox x:Name="SaveAlbumLogsSetting" Content="{Binding SaveAlbumLogsLabel}" IsChecked="{Binding SaveAlbumLogs}" />
+            <TextBlock Text="{Binding CdReadingLabel}" FontWeight="SemiBold" Margin="0,4,0,0" />
+            <CheckBox Content="{Binding CacheEvictionLabel}" IsChecked="{Binding EvictDriveCache}" />
+            <CheckBox Content="{Binding C2PointersLabel}" IsChecked="{Binding UseC2Pointers}" />
+            <CheckBox Content="{Binding AlignReadsLabel}" IsChecked="{Binding AlignReadOverlaps}" />
+            <CheckBox Content="{Binding OverreadLabel}" IsChecked="{Binding OverreadDiscEdges}" />
+            <CheckBox Content="{Binding CueIndexesLabel}" IsChecked="{Binding DetectCueIndexes}" />
+            <TextBlock Text="{Binding DriveReadOptionsHint}" Classes="secondary" TextWrapping="Wrap" />
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+      <TabItem Header="{Binding CddbLabel}">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled" Padding="0,0,19,0">
+          <StackPanel Spacing="9" Margin="0,10,0,0">
+            <TextBlock Text="{Binding SourcesHeading}" FontWeight="SemiBold" Margin="0,6,0,0" />
+            <CheckBox Content="{Binding MusicBrainzAutoLabel}" IsChecked="{Binding AutoLookupMusicBrainz}" />
+            <CheckBox Content="{Binding FreedbAutoLabel}" IsChecked="{Binding AutoLookupFreedb}" />
+            <CheckBox Content="{Binding CdInfoMasterAutoLabel}" IsChecked="{Binding AutoLookupCdInfoMaster}" />
+            <CheckBox Content="{Binding PlayerAutoLabel}" IsChecked="{Binding AutoLookupPlayer}" />
+            <TextBlock Text="{Binding PlayerStatus}" Classes="secondary" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding PlayerStatus}" />
+            <TextBlock Text="{Binding SuggestedHeading}" FontWeight="SemiBold" Margin="0,7,0,0" />
+            <CheckBox Content="{Binding SuggestedModeLabel}" IsChecked="{Binding SuggestMetadata}" />
+            <StackPanel IsVisible="{Binding SuggestMetadata}" Spacing="5">
+              <ComboBox ItemsSource="{Binding SuggestionOrders}" SelectedIndex="{Binding SuggestionOrder}" />
+              <TextBlock Text="{Binding SelectionPolicyHelp}" TextWrapping="Wrap" Classes="secondary" />
+              <TextBlock Text="{Binding SourcePriorityLabel}" />
+              <ComboBox ItemsSource="{Binding Priorities}" SelectedIndex="{Binding SourcePriority}" />
+              <TextBlock Text="{Binding DragPrioritiesHint}" TextWrapping="Wrap" Classes="secondary" />
+              <ItemsControl ItemsSource="{Binding PriorityRows}">
+                <ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:SourcePriorityRow">
+                  <Border Margin="0,0,0,3" Padding="9,6" CornerRadius="3" Background="{DynamicResource StudioSoft}" Cursor="SizeAll"
+                          DragDrop.AllowDrop="True" DragDrop.DragOver="PriorityDragOver" DragDrop.Drop="PriorityDrop"
+                          PointerPressed="StartPriorityDrag">
+                    <TextBlock Text="{Binding Display}" />
+                  </Border>
+                </DataTemplate></ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <TextBlock Text="{Binding CreditPriorityLabel}" />
+              <ComboBox ItemsSource="{Binding FieldPriorities}" SelectedIndex="{Binding CreditPriority}" />
+              <TextBlock Text="{Binding GenrePriorityLabel}" />
+              <ComboBox ItemsSource="{Binding FieldPriorities}" SelectedIndex="{Binding GenrePriority}" />
+            </StackPanel>
+            <Button Classes="studio" Content="{Binding ManageChoicesLabel}" Click="ManageChoices" />
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+      <TabItem x:Name="EncoderTab" Header="{Binding EncoderLabel}">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled" Padding="0,0,19,0">
+          <StackPanel Spacing="9" Margin="0,10,0,0">
+            <TextBlock Text="{Binding FormatLabel}" />
+            <ComboBox ItemsSource="{Binding Formats}" SelectedIndex="{Binding FormatIndex}" />
+            <TextBlock Text="{Binding EncoderFormatHint}" TextWrapping="Wrap" Classes="secondary" />
+            <StackPanel Spacing="5" IsVisible="{Binding ShowMp3Settings}">
+              <TextBlock Text="MP3 / LAME" FontWeight="SemiBold" />
+              <CheckBox Content="{Binding VbrLabel}" IsChecked="{Binding Mp3Vbr}" />
+              <StackPanel IsVisible="{Binding !Mp3Vbr}" Spacing="3">
+                <TextBlock Text="{Binding BitrateLabel}" />
+                <ComboBox ItemsSource="{Binding Bitrates}" SelectedItem="{Binding Mp3Bitrate}" />
+              </StackPanel>
+              <StackPanel IsVisible="{Binding Mp3Vbr}" Spacing="3">
+                <TextBlock Text="{Binding Mp3QualityLabel}" />
+                <ComboBox ItemsSource="{Binding Mp3Levels}" SelectedItem="{Binding Mp3Quality}" />
+              </StackPanel>
+              <TextBlock Text="LAME" />
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <TextBox Text="{Binding LamePath}" PlaceholderText="{Binding LameHint}" ToolTip.Tip="{Binding LamePath}" />
+                <Button Grid.Column="1" Classes="studio" Content="{Binding BrowseEncoderLabel}" Click="BrowseLame" />
+              </Grid>
+              <TextBlock Text="{Binding LameStatus}" IsVisible="{Binding LameStatus.Length}" Classes="secondary" />
+            </StackPanel>
+            <StackPanel Spacing="5" IsVisible="{Binding ShowAacSettings}">
+              <TextBlock Text="AAC-LC" FontWeight="SemiBold" />
+              <CheckBox Content="{Binding VbrLabel}" IsChecked="{Binding AacVbr}" />
+              <StackPanel IsVisible="{Binding !AacVbr}" Spacing="3">
+                <TextBlock Text="{Binding BitrateLabel}" />
+                <ComboBox ItemsSource="{Binding Bitrates}" SelectedItem="{Binding AacBitrate}" />
+              </StackPanel>
+              <StackPanel IsVisible="{Binding AacVbr}" Spacing="3">
+                <TextBlock Text="{Binding AacQualityLabel}" />
+                <ComboBox ItemsSource="{Binding AacLevels}" SelectedItem="{Binding AacQuality}" />
+              </StackPanel>
+            </StackPanel>
+            <StackPanel Spacing="5" IsVisible="{Binding ShowFlacSettings}">
+              <TextBlock Text="{Binding FlacCompressionLabel}" FontWeight="SemiBold" />
+              <ComboBox ItemsSource="{Binding FlacLevels}" SelectedItem="{Binding FlacCompression}" />
+              <TextBlock Text="{Binding FlacCompressionHint}" TextWrapping="Wrap" FontSize="12" />
+            </StackPanel>
+            <StackPanel Spacing="5" IsVisible="{Binding ShowWmaSettings}">
+              <TextBlock Text="WMA Standard" FontWeight="SemiBold" />
+              <TextBlock Text="{Binding BitrateLabel}" />
+              <ComboBox ItemsSource="{Binding Bitrates}" SelectedItem="{Binding WmaBitrate}" />
+            </StackPanel>
+            <TextBlock Text="{Binding WmaLosslessHint}" IsVisible="{Binding ShowWmaLosslessSettings}" Classes="secondary" TextWrapping="Wrap" />
+            <StackPanel Spacing="7" IsVisible="{Binding !ShowWmaLosslessSettings}" IsEnabled="{Binding !UseAutoEncoderCommand.IsRunning}">
+              <TextBlock Text="FFmpeg" />
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <TextBox Text="{Binding FfmpegPath}" PlaceholderText="{Binding FfmpegHint}" ToolTip.Tip="{Binding FfmpegPath}" />
+                <Button Grid.Column="1" Classes="studio" Content="{Binding BrowseEncoderLabel}" Click="BrowseFfmpeg" />
+              </Grid>
+              <TextBlock Text="{Binding FfmpegStatus}" IsVisible="{Binding FfmpegStatus.Length}" Classes="secondary" />
+              <StackPanel Spacing="5" IsVisible="{Binding CanAutoEncoder}">
+                <TextBlock Text="{Binding FfmpegDownloadLocationLabel}" FontWeight="SemiBold" />
+                <CheckBox Content="{Binding FfmpegLocalAppDataLabel}" IsChecked="{Binding UseLocalAppDataForFfmpeg}" />
+                <SelectableTextBlock Text="{Binding FfmpegDownloadDestination}" Classes="secondary" TextWrapping="Wrap" />
+                <Button Classes="studio" Content="{Binding AutoEncoderLabel}" Command="{Binding UseAutoEncoderCommand}" />
+              </StackPanel>
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+      <TabItem Header="{Binding SavePathsLabel}">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled" Padding="0,0,19,0">
+          <StackPanel Spacing="9" Margin="0,10,0,0">
+            <TextBlock Text="{Binding OutputDirectoryLabel}" />
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+              <TextBox Text="{Binding OutputDirectory}" PlaceholderText="{Binding OutputDirectoryHint}" ToolTip.Tip="{Binding OutputDirectory}" />
+              <Button Grid.Column="1" Classes="studio" Content="{Binding BrowseOutputLabel}" Click="BrowseOutputDirectory" />
+            </Grid>
+            <TextBlock Text="{Binding AlbumTemplateLabel}" />
+            <TextBox Name="AlbumTemplateBox" Text="{Binding AlbumTemplate, Mode=TwoWay}" />
+            <WrapPanel>
+              <Button Classes="studio" Content="{Binding ArtistAlbumPreset}" Click="UseAlbumPreset" Tag="{}{albumartist}/{album}" Margin="0,0,5,2" />
+              <Button Classes="studio" Content="{Binding YearAlbumPreset}" Click="UseAlbumPreset" Tag="{}{year} - {album}" Margin="0,0,5,2" />
+            </WrapPanel>
+            <TextBlock Text="{Binding InsertTokenHint}" FontSize="11" Classes="secondary" />
+            <ItemsControl ItemsSource="{Binding AlbumTokens}">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate><DataTemplate x:DataType="x:String">
+                <Button Classes="chip" Margin="0,0,4,4" Content="{Binding}" Click="InsertAlbumToken" />
+              </DataTemplate></ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="{Binding TrackTemplateLabel}" />
+            <TextBox Name="TrackTemplateBox" Text="{Binding TrackTemplate, Mode=TwoWay}" />
+            <ItemsControl ItemsSource="{Binding TrackTokens}">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate><DataTemplate x:DataType="x:String">
+                <Button Classes="chip" Margin="0,0,4,4" Content="{Binding}" Click="InsertTrackToken" />
+              </DataTemplate></ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Border Background="{DynamicResource StudioSoft}" BorderBrush="{DynamicResource StudioSoftLine}" BorderThickness="1" CornerRadius="4" Padding="8">
+              <StackPanel Spacing="3">
+                <TextBlock Text="{Binding NamePreviewLabel}" FontWeight="SemiBold" />
+                <SelectableTextBlock Text="{Binding PreviewFolder}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding PreviewFolder}" />
+                <SelectableTextBlock Text="{Binding PreviewFile}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding PreviewFile}" />
+                <TextBlock Text="{Binding TemplateWarning}" IsVisible="{Binding TemplateWarning.Length}" Foreground="{DynamicResource StudioWarningText}" TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+            <CheckBox x:Name="FullWidthFileNameSetting" Content="{Binding FullWidthFileNameLabel}"
+                      IsChecked="{Binding UseFullWidthFileNameCharacters, Mode=TwoWay}" />
+            <TextBlock Text="{Binding TemplateHint}" TextWrapping="Wrap" Classes="secondary" />
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+    </TabControl>
+    <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+      <Button x:Name="ResetSettingsButton" Classes="studio" Content="{Binding ResetSettingsLabel}" Click="ResetSettings" />
+      <TextBlock Grid.Column="1" Text="{Binding Error}" TextWrapping="Wrap" VerticalAlignment="Center" />
+      <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+        <Button Classes="studio" Content="{Binding CancelLabel}" Click="Cancel" />
+        <Button Classes="rip" Content="{Binding SaveLabel}" Click="Save" IsDefault="True" />
+      </StackPanel>
+    </Grid>
+  </Grid>
+</Window>

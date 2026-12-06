@@ -1,0 +1,40 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:CDInfoWorks.Desktop.ViewModels"
+        x:Class="CDInfoWorks.Desktop.Views.AlbumDetailsWindow" x:DataType="vm:MainWindowViewModel"
+        Title="{Binding AlbumDetailsLabel}" Width="650" Height="570" MinWidth="420" MinHeight="300"
+        WindowStartupLocation="CenterOwner" Background="{DynamicResource StudioPanel}">
+  <Window.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://CDInfoWorks.Desktop/Themes/MetadataTemplates.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Window.Resources>
+  <Grid RowDefinitions="Auto,*,Auto" RowSpacing="8" Margin="14">
+    <Border IsVisible="{Binding HasDetailsPending}" Padding="8,6" Background="{DynamicResource StudioAlert}" CornerRadius="4">
+      <TextBlock Text="{Binding DetailsPendingHint}" Foreground="{DynamicResource StudioAlertText}" FontWeight="SemiBold" TextWrapping="Wrap" />
+    </Border>
+    <ScrollViewer Grid.Row="1" Name="AlbumDetailScroll" HorizontalScrollBarVisibility="Disabled"
+                  VerticalScrollBarVisibility="Auto" BringIntoViewOnFocusChange="False">
+      <StackPanel Spacing="8" Margin="0,0,14,0">
+        <ItemsControl ItemsSource="{Binding AlbumDetailFields}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:MetadataCellViewModel">
+              <Grid ColumnDefinitions="155,*" Margin="0,2" ColumnSpacing="8">
+                <TextBlock Text="{Binding Label}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                <ContentControl Grid.Column="1" Content="{Binding}" ContentTemplate="{StaticResource MetadataCell}" />
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <SelectableTextBlock Text="{Binding Details}" TextWrapping="Wrap" />
+      </StackPanel>
+    </ScrollViewer>
+    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button Classes="studio" Content="{Binding ConfirmMajorityLabel}" Command="{Binding ConfirmMajorityCommand}"
+              IsVisible="{Binding ShowConfirmMajority}" ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding ConfirmMajorityTip}" />
+      <Button Classes="studio" Content="{Binding CloseReviewLabel}" Click="CloseDetails" IsCancel="True" />
+    </StackPanel>
+  </Grid>
+</Window>

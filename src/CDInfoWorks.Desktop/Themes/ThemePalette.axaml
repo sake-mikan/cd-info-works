@@ -1,0 +1,185 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ResourceDictionary.ThemeDictionaries>
+    <ResourceDictionary x:Key="Light">
+      <LinearGradientBrush x:Key="StudioBackground" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#C5D5EA" Offset="0" />
+        <GradientStop Color="#E7EFF8" Offset=".33" />
+        <GradientStop Color="#C4D3E7" Offset="1" />
+      </LinearGradientBrush>
+      <LinearGradientBrush x:Key="StudioHeader" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#537CAB" Offset="0" />
+        <GradientStop Color="#2B548C" Offset=".48" />
+        <GradientStop Color="#224878" Offset=".5" />
+        <GradientStop Color="#132F56" Offset="1" />
+      </LinearGradientBrush>
+      <LinearGradientBrush x:Key="StudioMetal" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#F7FBFF" Offset="0" />
+        <GradientStop Color="#DBE8F7" Offset=".48" />
+        <GradientStop Color="#C4D5EB" Offset=".5" />
+        <GradientStop Color="#ADBFDA" Offset="1" />
+      </LinearGradientBrush>
+      <LinearGradientBrush x:Key="TrackColumnHeader" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#D7E5F6" Offset="0" />
+        <GradientStop Color="#B7CDE6" Offset="1" />
+      </LinearGradientBrush>
+      <SolidColorBrush x:Key="StudioText">#142F51</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioLine">#859FBF</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioPanel">#F7FAFE</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioSection">#345A82</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioTable">#FFFFFF</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioHover">#D6E9FF</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioHoverLine">#4674A2</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioPressed">#BBD8F4</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioPressedLine">#31577F</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioButtonLine">#6584AA</SolidColorBrush>
+      <LinearGradientBrush x:Key="StudioPrimary" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#537CAB" Offset="0" />
+        <GradientStop Color="#2B548C" Offset=".48" />
+        <GradientStop Color="#224878" Offset=".5" />
+        <GradientStop Color="#132F56" Offset="1" />
+      </LinearGradientBrush>
+      <SolidColorBrush x:Key="StudioPrimaryLine">#17395E</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioPrimaryHover">#205B91</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioPrimaryHoverLine">#75B3E2</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioPrimaryPressed">#173D65</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioPrimaryPressedLine">#5689B5</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioLink">#244F7D</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioChip">#E3EFFA</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioChipText">#234B75</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioFaint">#718195</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioConflictLine">#C46B17</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioConflict">#FFF0CD</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioConflictText">#553413</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioSuggested">#FFF7E9</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioSuggestedLine">#D9AB63</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioDisabled">#63788F</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioSecondary">#3B4F67</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioWarningText">#8A3E16</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioAlertButton">#FFDF91</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioAlertLine">#B56A15</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioAlertText">#542F0C</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioAlert">#FFF0C8</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioAlertHoverLine">#8B4F13</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioAlertPressed">#F3CC76</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioSelected">#D9E9FA</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioStriped">#EAF2FC</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioFocusLine">#215F9D</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioInset">#E3EBF7</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioSuccess">#DFEFE4</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioSuccessLine">#4A8565</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioError">#F8DFDE</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioErrorLine">#A85451</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioDragLine">#1275CA</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioDrag">#BBD9FE</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioStatus">#EEF5FC</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioSoft">#EAF2FB</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioProgressTrack">#CFDEEF</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioTrackProgressTrack">#D5E9E5</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioProgress">#2568AA</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioTrackProgress">#277E78</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioDone">#187248</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioTrackNumber">#49638A</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioErrorText">#8A321A</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioPlayerText">#126D5D</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioMusicBrainzText">#3C54A2</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioFreedbText">#774783</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioMasterText">#805419</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioMusicCenterText">#4D5A2B</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioBadgeAlert">#78410C</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioHeaderLine">#112D50</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioColumnLine">#46698E</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioCompareLine">#436586</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioSoftLine">#A4B8CF</SolidColorBrush>
+    </ResourceDictionary>
+    <ResourceDictionary x:Key="Dark">
+      <LinearGradientBrush x:Key="StudioBackground" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#131b28" Offset="0" />
+        <GradientStop Color="#1c2838" Offset=".33" />
+        <GradientStop Color="#151f2d" Offset="1" />
+      </LinearGradientBrush>
+      <LinearGradientBrush x:Key="StudioHeader" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#384f6b" Offset="0" />
+        <GradientStop Color="#2a3f59" Offset=".48" />
+        <GradientStop Color="#22354e" Offset=".5" />
+        <GradientStop Color="#19283c" Offset="1" />
+      </LinearGradientBrush>
+      <LinearGradientBrush x:Key="StudioMetal" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#3b4d64" Offset="0" />
+        <GradientStop Color="#314359" Offset=".48" />
+        <GradientStop Color="#293a50" Offset=".5" />
+        <GradientStop Color="#26354a" Offset="1" />
+      </LinearGradientBrush>
+      <LinearGradientBrush x:Key="TrackColumnHeader" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#344a62" Offset="0" />
+        <GradientStop Color="#2b3e54" Offset="1" />
+      </LinearGradientBrush>
+      <SolidColorBrush x:Key="StudioText">#e8eff8</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioLine">#536b84</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioPanel">#202c3b</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioSection">#2d435c</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioTable">#1b2634</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioHover">#425974</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioHoverLine">#779bc5</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioPressed">#31465f</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioPressedLine">#8aadd7</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioButtonLine">#617993</SolidColorBrush>
+      <LinearGradientBrush x:Key="StudioPrimary" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#2463A7" Offset="0" />
+        <GradientStop Color="#154984" Offset="1" />
+      </LinearGradientBrush>
+      <SolidColorBrush x:Key="StudioPrimaryLine">#82B8F0</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioPrimaryHover">#286DB8</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioPrimaryHoverLine">#B9DCFF</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioPrimaryPressed">#103C70</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioPrimaryPressedLine">#93C7FB</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioLink">#b6d6ff</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioChip">#2c4056</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioChipText">#c7defa</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioFaint">#a2b4c9</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioConflictLine">#efaa60</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioConflict">#4d391f</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioConflictText">#ffe5ae</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioSuggested">#3e3427</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioSuggestedLine">#ba915d</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioDisabled">#8c9fb5</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioSecondary">#bbcadb</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioWarningText">#ffc985</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioAlertButton">#4f3c22</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioAlertLine">#d6a467</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioAlertText">#fff0cf</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioAlert">#49361d</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioAlertHoverLine">#edbc80</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioAlertPressed">#664922</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioSelected">#304c69</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioStriped">#243244</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioFocusLine">#83b6eb</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioInset">#243447</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioSuccess">#214032</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioSuccessLine">#79bd9a</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioError">#4b292b</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioErrorLine">#e49790</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioDragLine">#7db9f0</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioDrag">#32527a</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioStatus">#1b2838</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioSoft">#233144</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioProgressTrack">#36506d</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioTrackProgressTrack">#304d4c</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioProgress">#7db7ff</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioTrackProgress">#5ab9a8</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioDone">#7bdeaa</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioTrackNumber">#a9bcd5</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioErrorText">#ffb0a4</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioPlayerText">#83d7c8</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioMusicBrainzText">#a9baff</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioFreedbText">#dfaae9</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioMasterText">#f5c685</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioMusicCenterText">#c5d894</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioBadgeAlert">#875020</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioHeaderLine">#566982</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioColumnLine">#617d9d</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioCompareLine">#617d9d</SolidColorBrush>
+      <SolidColorBrush x:Key="StudioSoftLine">#556e8c</SolidColorBrush>
+    </ResourceDictionary>
+  </ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary>

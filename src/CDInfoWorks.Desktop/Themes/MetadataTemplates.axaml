@@ -1,0 +1,72 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:vm="using:CDInfoWorks.Desktop.ViewModels"
+                    xmlns:views="using:CDInfoWorks.Desktop.Views">
+  <DataTemplate x:Key="MetadataEditor" x:DataType="vm:MetadataCellViewModel">
+    <StackPanel Width="360" Spacing="7">
+      <TextBlock Text="{Binding Label}" FontWeight="SemiBold" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding RecommendationText}" IsVisible="{Binding RecommendationText.Length}" Foreground="{DynamicResource StudioWarningText}" TextWrapping="Wrap" />
+      <ScrollViewer MaxHeight="230" HorizontalScrollBarVisibility="Disabled">
+        <ItemsControl ItemsSource="{Binding SourceOptions}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:MetadataSourceOption">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="5" Margin="0,2">
+                <Button Classes="studio closeOnApply" Command="{Binding Pick}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                  <StackPanel Spacing="2">
+                    <TextBlock Text="{Binding Source.Name}" Foreground="{Binding Source.Color}" FontSize="11" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding Value}" TextWrapping="Wrap" />
+                  </StackPanel>
+                </Button>
+                <Button Grid.Column="1" Classes="text closeOnApply" Command="{Binding ApplyColumn}"
+                        IsVisible="{Binding ShowApplyColumn}" VerticalAlignment="Center" MaxWidth="160">
+                  <TextBlock Text="{Binding ApplyColumnLabel}" TextWrapping="Wrap" />
+                </Button>
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+      <StackPanel IsVisible="{Binding CanEdit}" Spacing="5">
+        <TextBox Text="{Binding EditText, Mode=TwoWay}" PlaceholderText="{Binding ApplyEditLabel}" MaxLength="4096" />
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <Button Classes="studio closeOnApply" Content="{Binding ApplyEditLabel}" Command="{Binding ApplyEditCommand}" />
+          <Button Classes="text" Content="{Binding UndoEditLabel}" Command="{Binding UndoEditCommand}" IsVisible="{Binding IsManual}" />
+        </StackPanel>
+      </StackPanel>
+    </StackPanel>
+  </DataTemplate>
+  <DataTemplate x:Key="MetadataCellValue" x:DataType="vm:MetadataCellViewModel">
+      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="3">
+        <ItemsControl ItemsSource="{Binding SourceMarks}" VerticalAlignment="Center">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:MetadataSourceMark">
+            <TextBlock Text="{Binding Symbol}" Foreground="{Binding Source.Color}" ToolTip.Tip="{Binding Source.Name}" FontSize="8" VerticalAlignment="Center" />
+          </DataTemplate></ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Grid.Column="1" Text="{Binding Value}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+      </Grid>
+  </DataTemplate>
+  <DataTemplate x:Key="MetadataCell" x:DataType="vm:MetadataCellViewModel">
+    <Button Classes="metadataCell" Classes.different="{Binding HasConflict}" Classes.pending="{Binding NeedsChoice}" Classes.suggested="{Binding ReviewRecommended}" Classes.empty="{Binding IsEmpty}"
+            HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+            ToolTip.Tip="{Binding Tooltip}" AutomationProperties.Name="{Binding Tooltip}">
+      <ContentControl Content="{Binding}" ContentTemplate="{StaticResource MetadataCellValue}" />
+      <Button.Flyout><views:MetadataEditorFlyout>
+        <ContentControl Content="{Binding}" ContentTemplate="{StaticResource MetadataEditor}" />
+      </views:MetadataEditorFlyout></Button.Flyout>
+    </Button>
+  </DataTemplate>
+  <DataTemplate x:Key="TrackTitleCell" x:DataType="vm:MetadataCellViewModel">
+    <views:TrackTitleButton Classes="metadataCell" Classes.different="{Binding HasConflict}" Classes.pending="{Binding NeedsChoice}"
+                            Classes.suggested="{Binding ReviewRecommended}" Classes.empty="{Binding IsEmpty}"
+                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                            ToolTip.Tip="{Binding Tooltip}" AutomationProperties.Name="{Binding Tooltip}">
+      <ContentControl Content="{Binding}" ContentTemplate="{StaticResource MetadataCellValue}" />
+      <FlyoutBase.AttachedFlyout>
+        <views:MetadataEditorFlyout>
+          <ContentControl Content="{Binding}" ContentTemplate="{StaticResource MetadataEditor}" />
+        </views:MetadataEditorFlyout>
+      </FlyoutBase.AttachedFlyout>
+    </views:TrackTitleButton>
+  </DataTemplate>
+</ResourceDictionary>

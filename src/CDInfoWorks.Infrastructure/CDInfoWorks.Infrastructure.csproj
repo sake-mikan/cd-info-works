@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <InternalsVisibleTo Include="CDInfoWorks.Tests" />
+    <ProjectReference Include="../CDInfoWorks.Application/CDInfoWorks.Application.csproj" />
+    <PackageReference Include="TagLibSharp" Version="2.3.0" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(EnableAccurateRip)' != 'true'">
+    <Compile Remove="Ripping/AccurateRipVerifier.cs;Ripping/DriveOffsetLookup.cs" />
+  </ItemGroup>
+</Project>

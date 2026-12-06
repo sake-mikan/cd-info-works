@@ -1,0 +1,37 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="CDInfoWorks.Desktop.Views.FfmpegSetupDialog" x:ClassModifier="internal"
+        Width="470" SizeToContent="Height" CanResize="False" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner" Background="{DynamicResource StudioBackground}">
+  <StackPanel Margin="18" Spacing="12">
+    <TextBlock x:Name="Intro" TextWrapping="Wrap" />
+    <!-- Shown before anything is downloaded: what, how large, from where, and to which folder. -->
+    <Border x:Name="Consent" Background="{DynamicResource StudioStatus}" BorderBrush="{DynamicResource StudioLine}"
+            BorderThickness="1" CornerRadius="4" Padding="12">
+      <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" >
+        <TextBlock x:Name="DownloadSizeLabel" Grid.Row="0" Margin="0,0,12,6" />
+        <TextBlock x:Name="DownloadSize" Grid.Row="0" Grid.Column="1" Margin="0,0,0,6" FontWeight="SemiBold" TextWrapping="Wrap" />
+        <TextBlock x:Name="InstalledSizeLabel" Grid.Row="1" Margin="0,0,12,6" />
+        <TextBlock x:Name="InstalledSize" Grid.Row="1" Grid.Column="1" Margin="0,0,0,6" TextWrapping="Wrap" />
+        <TextBlock x:Name="SourceLabel" Grid.Row="2" Margin="0,0,12,6" />
+        <TextBlock x:Name="Source" Grid.Row="2" Grid.Column="1" Margin="0,0,0,6" TextWrapping="Wrap" />
+        <TextBlock x:Name="DestinationLabel" Grid.Row="3" Margin="0,0,12,0" />
+        <SelectableTextBlock x:Name="Destination" Grid.Row="3" Grid.Column="1" TextWrapping="Wrap" />
+      </Grid>
+    </Border>
+    <Border x:Name="Status" IsVisible="False" Background="{DynamicResource StudioStatus}" BorderBrush="{DynamicResource StudioLine}"
+            BorderThickness="1" CornerRadius="4" Padding="12">
+      <StackPanel Spacing="8">
+        <TextBlock x:Name="Stage" FontWeight="SemiBold" TextWrapping="Wrap" />
+        <ProgressBar x:Name="TransferProgress" Height="8" Maximum="100" IsIndeterminate="True" />
+        <TextBlock x:Name="Amount" HorizontalAlignment="Right" IsVisible="False" />
+      </StackPanel>
+    </Border>
+    <Grid ColumnDefinitions="*,Auto">
+      <CheckBox x:Name="SkipAtStartup" VerticalAlignment="Center" IsVisible="False" />
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+        <Button x:Name="Dismiss" Classes="studio" IsCancel="True" Click="CloseDialog" />
+        <Button x:Name="Accept" Classes="rip" IsDefault="True" Click="AcceptDownload" />
+      </StackPanel>
+    </Grid>
+  </StackPanel>
+</Window>

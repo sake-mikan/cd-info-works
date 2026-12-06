@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CDInfoWorks.Domain/CDInfoWorks.Domain.csproj" />
+    <Project Path="src/CDInfoWorks.Application/CDInfoWorks.Application.csproj" />
+    <Project Path="src/CDInfoWorks.Infrastructure/CDInfoWorks.Infrastructure.csproj" />
+    <Project Path="src/CDInfoWorks.Platform.Windows/CDInfoWorks.Platform.Windows.csproj" />
+    <Project Path="src/CDInfoWorks.Desktop/CDInfoWorks.Desktop.csproj" />
+  </Folder>
+  <Folder Name="/tests/"><Project Path="tests/CDInfoWorks.Tests/CDInfoWorks.Tests.csproj" /></Folder>
+  <Folder Name="/tools/"><Project Path="tools/CDInfoWorks.DriveProbe/CDInfoWorks.DriveProbe.csproj" /></Folder>
+</Solution>

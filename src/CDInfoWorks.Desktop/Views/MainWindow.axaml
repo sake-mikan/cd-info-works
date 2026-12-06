@@ -1,0 +1,582 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:CDInfoWorks.Desktop.ViewModels"
+        xmlns:views="using:CDInfoWorks.Desktop.Views"
+        xmlns:discs="clr-namespace:CDInfoWorks.Domain.Discs;assembly=CDInfoWorks.Domain"
+        x:Class="CDInfoWorks.Desktop.Views.MainWindow" x:DataType="vm:MainWindowViewModel"
+        Title="{Binding Title}" Icon="/Assets/CDInfoWorks.ico" Width="1400" Height="800" MinWidth="1060" MinHeight="640"
+        Background="{DynamicResource StudioBackground}">
+  <Window.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://CDInfoWorks.Desktop/Themes/MetadataTemplates.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Window.Resources>
+  <Window.Styles>
+    <Style Selector="Grid.playback-light :is(Button).playback-button">
+      <Setter Property="MinHeight" Value="30" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="4" />
+    </Style>
+    <Style Selector="Grid.playback-light :is(Button).playback-button:not(.rip)">
+      <Setter Property="Background" Value="#EDF5FF" />
+      <Setter Property="Foreground" Value="#153653" />
+      <Setter Property="BorderBrush" Value="#B3CFE9" />
+    </Style>
+    <Style Selector="Grid.playback-light :is(Button).playback-button:not(.rip):pointerover:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#D1E8FF" />
+      <Setter Property="Foreground" Value="#123452" />
+      <Setter Property="BorderBrush" Value="#8EC6FC" />
+    </Style>
+    <Style Selector="Grid.playback-light :is(Button).playback-button:not(.rip):pressed:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#ADCFEE" />
+      <Setter Property="Foreground" Value="#123452" />
+      <Setter Property="BorderBrush" Value="#8EC6FC" />
+    </Style>
+    <Style Selector="Grid.playback-light ToggleButton.playback-button:checked:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#13624C" />
+      <Setter Property="Foreground" Value="White" />
+      <Setter Property="BorderBrush" Value="#A6DDCC" />
+    </Style>
+    <Style Selector="Grid.playback-light ToggleButton.playback-button:checked:pointerover:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#18735A" />
+    </Style>
+    <Style Selector="Grid.playback-light :is(Button).playback-button:disabled /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#CAD6E4" />
+      <Setter Property="Foreground" Value="#435670" />
+      <Setter Property="BorderBrush" Value="#A4B8CD" />
+    </Style>
+    <Style Selector="Border.track-column-divider">
+      <Setter Property="Width" Value="9" />
+      <Setter Property="Margin" Value="0,2,0,2" />
+      <Setter Property="HorizontalAlignment" Value="Right" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="{DynamicResource StudioColumnLine}" />
+      <Setter Property="BorderThickness" Value="0,0,1,0" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Border.track-column-divider:pointerover">
+      <Setter Property="Background" Value="{DynamicResource StudioHover}" />
+    </Style>
+  </Window.Styles>
+  <Grid RowDefinitions="Auto,Auto,*,Auto">
+    <StackPanel>
+    <Menu Background="{DynamicResource StudioPanel}" BorderBrush="{DynamicResource StudioLine}" BorderThickness="0,0,0,1" Padding="10,1">
+      <MenuItem Header="{Binding FileMenuLabel}">
+        <MenuItem Header="{Binding LoadRipLabel}" Command="{Binding LoadRipCommand}" />
+        <MenuItem Header="{Binding OpenSavedFolderLabel}" Command="{Binding OpenSavedFolderCommand}" />
+        <MenuItem Header="{Binding TagEditorLabel}" IsEnabled="{Binding IsIdle}" Click="OpenTagEditor" />
+        <Separator />
+        <MenuItem Header="{Binding ExitMenuLabel}" IsEnabled="{Binding IsIdle}" Click="ExitApplication" />
+      </MenuItem>
+      <MenuItem Header="{Binding DiscMenuLabel}">
+        <MenuItem Header="{Binding RefreshLabel}" Command="{Binding RefreshDrivesCommand}" />
+        <MenuItem Header="{Binding ReadLabel}" Command="{Binding ReadDiscCommand}" />
+        <MenuItem Header="{Binding EjectDiscLabel}" Command="{Binding EjectDiscCommand}" />
+        <MenuItem Header="{Binding StartRipLabel}" Command="{Binding StartRipCommand}" />
+        <MenuItem Header="{Binding CancelLabel}" Command="{Binding CancelCommand}" />
+        <Separator />
+        <MenuItem Header="{Binding VerifyLabel}" Command="{Binding VerifyCommand}" IsVisible="{Binding HasAccurateRip}" />
+        <MenuItem Header="{Binding LatestQualityLogLabel}" IsEnabled="{Binding LatestQualityLog.Length}" Click="OpenLatestQualityLog" />
+      </MenuItem>
+      <MenuItem Header="{Binding MetadataMenuLabel}" IsEnabled="{Binding IsIdle}">
+        <MenuItem Header="{Binding SearchLabel}" Command="{Binding SearchCommand}" />
+        <MenuItem Header="{Binding FreedbLabel}" Command="{Binding SearchFreedbCommand}" />
+        <MenuItem Header="CD Info Master" Click="OpenMasterSearch" />
+        <Separator />
+        <MenuItem Header="{Binding CompareSourcesLabel}" Click="CompareSources" />
+        <MenuItem Header="{Binding AlbumDetailsLabel}" Click="OpenAlbumDetails" />
+      </MenuItem>
+      <MenuItem Header="{Binding ToolsMenuLabel}" IsEnabled="{Binding IsIdle}">
+        <MenuItem Header="{Binding ExportLabel}" Command="{Binding ExportCommand}" />
+        <MenuItem Header="{Binding SettingsLabel}" Click="OpenSettings" />
+      </MenuItem>
+      <MenuItem Header="{Binding HelpMenuLabel}">
+        <MenuItem Header="{Binding GuideLabel}" Click="OpenGuide" />
+        <MenuItem Header="{Binding AboutMenuLabel}" Click="OpenAbout" />
+      </MenuItem>
+    </Menu>
+    <Border Background="{DynamicResource StudioHeader}" Padding="14,7" BorderBrush="{DynamicResource StudioHeaderLine}" BorderThickness="0,0,0,1">
+      <Grid x:Name="AppHeader" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+        <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+          <TextBlock Text="{Binding Heading}" FontSize="24" Foreground="White" VerticalAlignment="Center" />
+          <TextBlock Text="{Binding VersionLabel}" Foreground="#DAE9FA" VerticalAlignment="Center" />
+        </StackPanel>
+        <Grid Grid.Column="1" x:Name="PlaybackControls" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="9" VerticalAlignment="Center">
+          <Grid.Resources>
+            <GridLength x:Key="SliderPreContentMargin">6</GridLength>
+            <GridLength x:Key="SliderPostContentMargin">6</GridLength>
+          </Grid.Resources>
+          <StackPanel Orientation="Horizontal" Spacing="3" VerticalAlignment="Center">
+            <ToggleButton Classes="playback-button" Padding="6,5" IsChecked="{Binding ShufflePlayback, Mode=TwoWay}"
+                          ToolTip.Tip="{Binding ShufflePlaybackLabel}" AutomationProperties.Name="{Binding ShufflePlaybackLabel}">
+              <PathIcon Width="14" Height="14" Data="M2,5 H5 L13,15 H16 V12 L20,16 L16,20 V17 H12 L4,7 H2 Z M2,15 H4 L7,11 L8,13 L5,17 H2 Z M10,7 L12,5 H16 V2 L20,6 L16,10 V7 H13 L11,9 Z" />
+            </ToggleButton>
+            <ToggleButton Classes="playback-button" Padding="6,5" IsChecked="{Binding RepeatPlayback, Mode=TwoWay}"
+                          ToolTip.Tip="{Binding RepeatPlaybackLabel}" AutomationProperties.Name="{Binding RepeatPlaybackLabel}">
+              <PathIcon Width="14" Height="14" Data="M4,4 H15 V1 L20,5 L15,9 V6 H5 V10 H3 V6 Q3,4 4,4 Z M17,11 H19 V16 Q19,18 17,18 H7 V21 L2,17 L7,13 V16 H17 Z" />
+            </ToggleButton>
+            <Button Classes="studio playback-button" Padding="6,5" Command="{Binding StopPlaybackCommand}" IsEnabled="{Binding IsPlaying}"
+                    ToolTip.Tip="{Binding StopPlaybackLabel}" AutomationProperties.Name="{Binding StopPlaybackLabel}">
+              <PathIcon Width="14" Height="14" Data="M3,3 H17 V17 H3 Z" />
+            </Button>
+            <Button Classes="studio playback-button" Padding="6,5" Command="{Binding PreviousTrackCommand}" IsEnabled="{Binding CanPlayPrevious}"
+                    ToolTip.Tip="{Binding PreviousTrackLabel}" AutomationProperties.Name="{Binding PreviousTrackLabel}">
+              <PathIcon Width="14" Height="14" Data="M2,3 H5 V17 H2 Z M17,3 L6,10 L17,17 Z" />
+            </Button>
+            <Button Classes="rip playback-button" Width="36" Padding="6,5" Command="{Binding TogglePlaybackCommand}" IsEnabled="{Binding CanTogglePlayback}"
+                    ToolTip.Tip="{Binding PlaybackToggleLabel}" AutomationProperties.Name="{Binding PlaybackToggleLabel}">
+              <Panel>
+                <PathIcon Width="15" Height="15" IsVisible="{Binding !ShowPauseIcon}" Data="M5,2 L18,10 L5,18 Z" />
+                <PathIcon Width="15" Height="15" IsVisible="{Binding ShowPauseIcon}" Data="M4,2 H8 V18 H4 Z M12,2 H16 V18 H12 Z" />
+              </Panel>
+            </Button>
+            <Button Classes="studio playback-button" Padding="6,5" Command="{Binding NextTrackCommand}" IsEnabled="{Binding CanPlayNext}"
+                    ToolTip.Tip="{Binding NextTrackLabel}" AutomationProperties.Name="{Binding NextTrackLabel}">
+              <PathIcon Width="14" Height="14" Data="M15,3 H18 V17 H15 Z M3,3 L14,10 L3,17 Z" />
+            </Button>
+          </StackPanel>
+          <Border Grid.Column="1" x:Name="PlaybackDisplay" Background="{DynamicResource StudioStatus}"
+                  BorderBrush="{DynamicResource StudioLine}" BorderThickness="1" CornerRadius="5" Padding="8,3">
+            <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto" ColumnSpacing="6" TextElement.Foreground="{DynamicResource StudioText}">
+              <Grid.Resources>
+                <GridLength x:Key="SliderPreContentMargin">2</GridLength>
+                <GridLength x:Key="SliderPostContentMargin">2</GridLength>
+                <x:Double x:Key="SliderHorizontalHeight">18</x:Double>
+                <x:Double x:Key="SliderHorizontalThumbWidth">14</x:Double>
+                <x:Double x:Key="SliderHorizontalThumbHeight">14</x:Double>
+                <CornerRadius x:Key="SliderThumbCornerRadius">7</CornerRadius>
+              </Grid.Resources>
+              <TextBlock Grid.ColumnSpan="2" Text="{Binding PlaybackStatus}" ToolTip.Tip="{Binding PlaybackStatus}"
+                         TextTrimming="CharacterEllipsis" TextAlignment="Center" FontWeight="SemiBold" FontSize="12" MinHeight="16" />
+              <views:PlaybackSeekSlider Grid.Row="1" x:Name="PlaybackSeek"
+                        Minimum="0" Maximum="{Binding PlaybackDurationSeconds}" PositionSeconds="{Binding PlaybackElapsedSeconds}"
+                        SmallChange="5" LargeChange="20" IsEnabled="{Binding CanSeekPlayback}" VerticalAlignment="Center"
+                        ToolTip.Tip="{Binding PlaybackSeekLabel}" AutomationProperties.Name="{Binding PlaybackSeekLabel}" />
+              <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding PlaybackTimeText}" MinWidth="63"
+                         FontSize="11" TextAlignment="Right" VerticalAlignment="Center" />
+            </Grid>
+          </Border>
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+            <Button Classes="studio playback-button" Padding="6,5" Command="{Binding ToggleMuteCommand}"
+                    ToolTip.Tip="{Binding ToggleMuteLabel}" AutomationProperties.Name="{Binding ToggleMuteLabel}">
+              <Panel>
+                <PathIcon Width="14" Height="14" IsVisible="{Binding !IsPlaybackMuted}" Data="M1,7 H5 L11,2 V18 L5,13 H1 Z M13,5 Q19,10 13,15 L12,13 Q16,10 12,7 Z M17,2 Q26,10 17,18 L16,16 Q23,10 16,4 Z" />
+                <PathIcon Width="14" Height="14" IsVisible="{Binding IsPlaybackMuted}" Data="M1,7 H5 L11,2 V18 L5,13 H1 Z M14,6 L17,9 L20,6 L21,7 L18,10 L21,13 L20,14 L17,11 L14,14 L13,13 L16,10 L13,7 Z" />
+              </Panel>
+            </Button>
+            <Slider x:Name="PlaybackVolumeSlider" Width="68" Minimum="0" Maximum="100" Value="{Binding PlaybackVolume, Mode=TwoWay}"
+                    AutomationProperties.Name="{Binding PlaybackVolumeLabel}">
+              <Slider.Resources>
+                <ResourceDictionary>
+                  <ResourceDictionary.ThemeDictionaries>
+                    <ResourceDictionary x:Key="Light">
+                      <SolidColorBrush x:Key="SliderTrackFill">#91ACC9</SolidColorBrush>
+                      <SolidColorBrush x:Key="SliderTrackFillPointerOver">#A0BDDA</SolidColorBrush>
+                      <SolidColorBrush x:Key="SliderTrackFillPressed">#91ACC9</SolidColorBrush>
+                      <SolidColorBrush x:Key="SliderTrackValueFill">#AFEFFF</SolidColorBrush>
+                      <SolidColorBrush x:Key="SliderTrackValueFillPointerOver">#CDF6FF</SolidColorBrush>
+                      <SolidColorBrush x:Key="SliderTrackValueFillPressed">#8BDEF5</SolidColorBrush>
+                      <SolidColorBrush x:Key="SliderThumbBackground">#F5FAFF</SolidColorBrush>
+                      <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver">#FFFFFF</SolidColorBrush>
+                      <SolidColorBrush x:Key="SliderThumbBackgroundPressed">#C5E5FF</SolidColorBrush>
+                    </ResourceDictionary>
+                  </ResourceDictionary.ThemeDictionaries>
+                </ResourceDictionary>
+              </Slider.Resources>
+            </Slider>
+            <TextBlock Text="{Binding PlaybackVolumeText}" Foreground="#EDF5FF" FontSize="11" MinWidth="28" VerticalAlignment="Center" />
+          </StackPanel>
+        </Grid>
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <Button Classes="studio" Content="{Binding TagEditorLabel}" IsEnabled="{Binding IsIdle}" Click="OpenTagEditor" />
+          <Button Classes="studio" Content="{Binding SettingsLabel}" IsEnabled="{Binding IsIdle}" Click="OpenSettings" />
+        </StackPanel>
+      </Grid>
+    </Border>
+    </StackPanel>
+    <StackPanel Grid.Row="1" Margin="14,6,14,7" Spacing="5">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+        <WrapPanel>
+          <TextBlock Text="{Binding DriveLabel}" VerticalAlignment="Center" Margin="0,0,6,0" />
+          <ComboBox Width="195" Margin="0,0,6,0" ItemsSource="{Binding Drives}" SelectedItem="{Binding SelectedDrive, Mode=TwoWay}" IsEnabled="{Binding IsIdle}">
+            <ComboBox.ItemTemplate><DataTemplate x:DataType="discs:CdDrive"><TextBlock Text="{Binding DisplayName}" /></DataTemplate></ComboBox.ItemTemplate>
+          </ComboBox>
+          <Button Classes="rip" Margin="0,0,6,0" Content="{Binding ReadLabel}" Command="{Binding ReadDiscCommand}" />
+          <StackPanel Orientation="Horizontal" Spacing="5">
+            <Button x:Name="RefreshDrivesButton" Classes="studio" Width="34" Padding="6,3" Command="{Binding RefreshDrivesCommand}"
+                    ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding RefreshLabel}" AutomationProperties.Name="{Binding RefreshLabel}">
+              <PathIcon Width="16" Height="16" Data="M 13,3 L 13,0 L 17,4 L 13,8 L 13,5 A 5,5 0 1 0 14,10 L 16,10 A 7,7 0 1 1 13,3 Z" />
+            </Button>
+            <Button x:Name="EjectDiscButton" Classes="studio" Width="34" Padding="6,3" Command="{Binding EjectDiscCommand}"
+                    ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding EjectDiscLabel}" AutomationProperties.Name="{Binding EjectDiscLabel}">
+              <PathIcon Width="16" Height="16" Data="M 8,2 L 14,10 L 2,10 Z M 2,12 L 14,12 L 14,14 L 2,14 Z" />
+            </Button>
+            <Button x:Name="DiscDetailsButton" Classes="studio" Width="34" Padding="6,3" IsEnabled="{Binding IsIdle}"
+                    ToolTip.Tip="{Binding DiscDetailsLabel}" AutomationProperties.Name="{Binding DiscDetailsLabel}">
+              <PathIcon Width="16" Height="16" Data="F0 M 8,0 A 8,8 0 1 0 8,16 A 8,8 0 1 0 8,0 Z M 8,2 A 6,6 0 1 1 8,14 A 6,6 0 1 1 8,2 Z M 7,7 H 9 V 12 H 7 Z M 7,4 H 9 V 6 H 7 Z" />
+              <Button.Flyout>
+                <Flyout Opened="OpenDiscInformation">
+                  <StackPanel Width="380" Spacing="7">
+                    <TextBlock Text="{Binding DiscDetailsLabel}" FontWeight="SemiBold" />
+                    <ScrollViewer MaxHeight="235" HorizontalScrollBarVisibility="Auto">
+                      <SelectableTextBlock x:Name="DiscTocText" Text="{Binding TocText}" FontFamily="Consolas, monospace" />
+                    </ScrollViewer>
+                    <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasToc}">
+                      <Button Classes="studio" Content="{Binding CopyTocLabel}" Click="CopyDiscToc" />
+                      <TextBlock x:Name="TocCopyStatus" Classes="secondary" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <TextBlock Text="MusicBrainz Disc ID" Classes="secondary" IsVisible="{Binding DiscId.Length}" />
+                    <TextBox Text="{Binding DiscId, Mode=OneWay}" IsReadOnly="True" IsVisible="{Binding DiscId.Length}"
+                             AutomationProperties.Name="MusicBrainz Disc ID" />
+                  </StackPanel>
+                </Flyout>
+              </Button.Flyout>
+            </Button>
+          </StackPanel>
+        </WrapPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+          <TextBlock Text="{Binding ManualSearchLabel}" VerticalAlignment="Center" />
+          <Button Classes="studio" Content="{Binding SearchLabel}" Command="{Binding SearchCommand}" />
+          <Button Classes="studio" Content="{Binding FreedbLabel}" Command="{Binding SearchFreedbCommand}" />
+          <Button x:Name="MasterSearchButton" Classes="studio" Content="CD Info Master" IsEnabled="{Binding IsIdle}">
+            <Button.Flyout>
+              <Flyout>
+                <StackPanel Width="330" Spacing="7">
+                  <TextBox Text="{Binding CdInfoMasterJan}" PlaceholderText="{Binding CdInfoMasterJanLabel}" MaxLength="14" />
+                  <TextBox Text="{Binding CdInfoMasterCatalog}" PlaceholderText="{Binding CdInfoMasterCatalogLabel}" MaxLength="64" />
+                  <Button Classes="studio" Content="{Binding CdInfoMasterSearchLabel}" Command="{Binding SearchCdInfoMasterCommand}" />
+                </StackPanel>
+              </Flyout>
+            </Button.Flyout>
+          </Button>
+        </StackPanel>
+      </Grid>
+      <Border x:Name="OperationPanel" Background="{DynamicResource StudioStatus}" BorderBrush="{DynamicResource StudioLine}" BorderThickness="1" Padding="8,4" CornerRadius="4">
+        <StackPanel Spacing="3">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <TextBlock Text="{Binding Status}" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" />
+            <Button Grid.Column="1" x:Name="CancelOperationButton" Classes="studio" Content="{Binding CancelLabel}" Command="{Binding CancelCommand}"
+                    IsVisible="{Binding IsBusy}" MinHeight="24" Padding="8,2" VerticalAlignment="Center" />
+          </Grid>
+          <TextBlock Text="{Binding MusicCenterRecycleNotice}" IsVisible="{Binding MusicCenterRecycleNotice.Length}" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding PlaybackErrorLabel}" IsVisible="{Binding PlaybackFailed}"
+                     Foreground="{DynamicResource StudioErrorText}" />
+          <ItemsControl ItemsSource="{Binding SourceStatuses}" IsVisible="{Binding DiscId.Length}">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:MetadataLookupBadge">
+              <Border Margin="0,0,6,1" Padding="6,2" Background="{DynamicResource StudioTable}" BorderBrush="{Binding Source.Color}" BorderThickness="1" CornerRadius="4">
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                  <TextBlock Text="{Binding Source.Name}" FontSize="11" FontWeight="SemiBold" />
+                  <TextBlock Text="{Binding Status}" FontSize="11" />
+                </StackPanel>
+              </Border>
+            </DataTemplate></ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Text="{Binding EncoderSetupText}" IsVisible="{Binding EncoderSetupText.Length}" TextWrapping="Wrap" />
+          <ProgressBar IsIndeterminate="True" IsVisible="{Binding ShowBusyProgress}" Height="3" />
+          <Grid ColumnDefinitions="Auto,*,44" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="2" IsVisible="{Binding ShowRipProgress}">
+            <TextBlock Text="{Binding OverallProgressLabel}" VerticalAlignment="Center" />
+            <ProgressBar Grid.Column="1" Name="RipProgressBar" Minimum="0" Maximum="100" Value="{Binding RipPercent}"
+                         Foreground="{DynamicResource StudioProgress}" Background="{DynamicResource StudioProgressTrack}" Height="10" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="2" Text="{Binding RipProgressText}" VerticalAlignment="Center" />
+            <TextBlock Grid.Row="1" Text="{Binding CurrentTrackProgressLabel}" VerticalAlignment="Center" />
+            <ProgressBar Grid.Row="1" Grid.Column="1" Name="TrackProgressBar" Minimum="0" Maximum="100" Value="{Binding TrackRipPercent}"
+                         IsIndeterminate="{Binding IsTrackProgressIndeterminate}"
+                         Foreground="{DynamicResource StudioTrackProgress}" Background="{DynamicResource StudioTrackProgressTrack}" Height="10" VerticalAlignment="Center" />
+            <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding TrackRipProgressText}" VerticalAlignment="Center" />
+          </Grid>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+    <Grid Grid.Row="2" Margin="14,0" ColumnDefinitions="22*,78*,218" ColumnSpacing="8" TextElement.Foreground="{DynamicResource StudioText}">
+      <Grid RowDefinitions="Auto,*">
+        <Border Background="{DynamicResource StudioSection}" CornerRadius="4,4,0,0" Padding="9,7">
+          <StackPanel Spacing="1">
+            <TextBlock Text="{Binding CandidatesLabel}" Foreground="White" FontWeight="SemiBold" />
+            <TextBlock Text="{Binding CandidateUseLabel}" Foreground="#EDF5FF" FontSize="11" TextWrapping="Wrap" />
+            <Button Classes="studio" Margin="0,4,0,0" Content="{Binding ImportMusicCenterLabel}" IsEnabled="{Binding CanImportMusicCenter}"
+                    ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding ImportMusicCenterHint}" Click="ImportMusicCenter" />
+          </StackPanel>
+        </Border>
+        <Border Grid.Row="1" Background="{DynamicResource StudioPanel}" BorderBrush="{DynamicResource StudioLine}" BorderThickness="1">
+          <ScrollViewer x:Name="CandidateScrollViewer" HorizontalScrollBarVisibility="Disabled">
+            <ItemsControl ItemsSource="{Binding VisibleCandidates}" IsEnabled="{Binding IsIdle}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:CandidateViewModel">
+                  <Grid ColumnDefinitions="*,Auto">
+                  <CheckBox Classes="candidate" IsChecked="{Binding IsChecked, Mode=TwoWay}" HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Stretch">
+                    <StackPanel Margin="3,2" Spacing="3">
+                      <WrapPanel>
+                        <Border Background="{Binding Source.Color}" CornerRadius="3" Padding="5,1" Margin="0,0,3,2" ToolTip.Tip="{Binding SourceTooltip}">
+                          <TextBlock Text="{Binding Source.Name}" Foreground="White" FontSize="11" />
+                        </Border>
+                        <Border Background="{Binding MatchBrush}" CornerRadius="3" Padding="5,1" Margin="0,0,3,2">
+                          <TextBlock Text="{Binding MatchBadge}" Foreground="White" FontSize="11" />
+                        </Border>
+                      </WrapPanel>
+                      <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                      <TextBlock Text="{Binding Artist}" TextWrapping="Wrap" />
+                      <TextBlock Text="{Binding TocBadge}" Classes.tocWarning="{Binding HasTocMismatch}" TextWrapping="Wrap" FontSize="11" />
+                      <TextBlock Text="{Binding Coverage}" TextWrapping="Wrap" FontSize="11" />
+                      <TextBlock Text="{Binding EditionIdentity}" IsVisible="{Binding EditionIdentity.Length}" Classes="secondary" TextWrapping="Wrap" FontSize="11" />
+                      <TextBlock Text="{Binding EditionMedia}" IsVisible="{Binding EditionMedia.Length}" Classes="secondary" TextWrapping="Wrap" FontSize="11" />
+                    </StackPanel>
+                  </CheckBox>
+                  <Button Grid.Column="1" VerticalAlignment="Top" Margin="1,3" Classes="text" Content="ⓘ" Click="PreviewCandidate"
+                          ToolTip.Tip="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).PreviewCandidateLabel}"
+                          AutomationProperties.Name="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).PreviewCandidateLabel}" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </Border>
+      </Grid>
+      <Border Grid.Column="1" Background="{DynamicResource StudioPanel}" BorderBrush="{DynamicResource StudioLine}" BorderThickness="1"
+              CornerRadius="5" IsEnabled="{Binding IsIdle}">
+        <Grid RowDefinitions="Auto,Auto,Auto,*" Grid.IsSharedSizeScope="True">
+          <Border Background="{DynamicResource StudioSection}" Padding="8,3" CornerRadius="4,4,0,0">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+              <TextBlock Text="{Binding TrackListAlbum}" Foreground="White" FontWeight="SemiBold" FontSize="17"
+                         TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding TrackListAlbum}" VerticalAlignment="Center" />
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <Button Classes="studio" Content="{Binding ExportNamesLabel}" IsEnabled="{Binding IsIdle}" IsVisible="{Binding CanCustomizeTrackNames}">
+                  <Button.Flyout>
+                    <Flyout>
+                      <StackPanel Width="480" Spacing="6">
+                        <SelectableTextBlock Text="{Binding AlbumPathPreview}" TextWrapping="Wrap" />
+                        <Button Content="{Binding ResetNamesLabel}" Command="{Binding ResetNamesCommand}" />
+                        <ScrollViewer MaxHeight="300">
+                          <ItemsControl ItemsSource="{Binding ExportNames}">
+                            <ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:ExportTrackName">
+                              <Grid ColumnDefinitions="36,*" Margin="0,2">
+                                <TextBlock Text="{Binding Number}" VerticalAlignment="Center" />
+                                <TextBox Grid.Column="1" Text="{Binding FileName, Mode=TwoWay}" />
+                              </Grid>
+                            </DataTemplate></ItemsControl.ItemTemplate>
+                          </ItemsControl>
+                        </ScrollViewer>
+                      </StackPanel>
+                    </Flyout>
+                  </Button.Flyout>
+                </Button>
+                <Button Name="AlbumDetailsButton" Classes="studio" Classes.detailsPending="{Binding HasDetailsPending}" VerticalAlignment="Center" Click="OpenAlbumDetails"
+                        AutomationProperties.Name="{Binding DetailsButtonDescription}" ToolTip.Tip="{Binding DetailsButtonDescription}">
+                  <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="6">
+                    <TextBlock Text="{Binding AlbumDetailsLabel}" VerticalAlignment="Center" />
+                    <Border IsVisible="{Binding HasDetailsPending}" Background="{DynamicResource StudioBadgeAlert}" Padding="5,2" CornerRadius="4">
+                      <TextBlock Text="{Binding DetailsPendingBadge}" Foreground="White" FontSize="11" FontWeight="SemiBold" />
+                    </Border>
+                  </StackPanel>
+                </Button>
+              </StackPanel>
+            </Grid>
+          </Border>
+          <Grid Grid.Row="1" Name="MetadataToolbar" Margin="8,2" ColumnDefinitions="*,Auto" ColumnSpacing="6" IsVisible="{Binding HasComparisons}">
+            <TextBlock Text="{Binding MetadataReviewSummary}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"
+                       Classes.tocWarning="{Binding HasMetadataConflicts}" FontSize="12" VerticalAlignment="Center"
+                       ToolTip.Tip="{Binding MetadataReviewSummary}" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+              <CheckBox Content="{Binding DifferencesLabel}" IsChecked="{Binding OnlyDifferences, Mode=TwoWay}"
+                        ToolTip.Tip="{Binding DifferencesHint}" />
+              <Button Name="ConfirmMajorityButton" Classes="studio" Content="{Binding ConfirmMajorityLabel}" Command="{Binding ConfirmMajorityCommand}"
+                      IsVisible="{Binding ShowConfirmMajority}" ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding ConfirmMajorityTip}" />
+              <Button Name="ReviewButton" Classes="studio" Content="{Binding NextReviewLabel}" IsEnabled="{Binding HasReviewItems}" Click="NextMetadataReview">
+                  <Button.Flyout><views:MetadataEditorFlyout>
+                    <StackPanel Spacing="6">
+                      <ContentControl Content="{Binding ReviewCell}" ContentTemplate="{StaticResource MetadataEditor}" />
+                      <Button Classes="text" Content="{Binding NextFieldLabel}" Click="NextMetadataReview" IsEnabled="{Binding HasReviewItems}" />
+                    </StackPanel>
+                  </views:MetadataEditorFlyout></Button.Flyout>
+              </Button>
+              <Button Classes="text" Content="{Binding ReviewMenuLabel}">
+                <Button.Flyout>
+                  <Flyout>
+                    <StackPanel Width="310" Spacing="4">
+                      <Button Classes="text" Content="{Binding CompareSourcesLabel}" Click="CompareSources" />
+                      <Button Classes="text" Content="{Binding RememberChoicesLabel}" Command="{Binding RememberChoicesCommand}"
+                              IsEnabled="{Binding CanRememberChoices}" />
+                      <TextBlock Text="{Binding ChoicesState}" IsVisible="{Binding ChoicesState.Length}" Classes="secondary" FontSize="11" />
+                      <TextBlock Text="{Binding AgreementLegend}" TextWrapping="Wrap" Classes="secondary" FontSize="11" />
+                      <ScrollViewer MaxHeight="120" HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding ReviewReasons.Length}">
+                        <TextBlock Text="{Binding ReviewReasons}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource StudioWarningText}" />
+                      </ScrollViewer>
+                    </StackPanel>
+                  </Flyout>
+                </Button.Flyout>
+              </Button>
+            </StackPanel>
+          </Grid>
+          <Border Grid.Row="2" Background="{DynamicResource TrackColumnHeader}" BorderBrush="{DynamicResource StudioColumnLine}" BorderThickness="0,2,0,1">
+            <Canvas x:Name="TrackHeaderViewport" Height="22" ClipToBounds="True" HorizontalAlignment="Left">
+              <Grid x:Name="TrackColumnHeaders" Height="22" TextElement.FontSize="12">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="0" SharedSizeGroup="TrackOrder" />
+                  <ColumnDefinition Width="0" SharedSizeGroup="TrackTitle" />
+                  <ColumnDefinition Width="0" SharedSizeGroup="TrackArtist" />
+                  <ColumnDefinition Width="0" SharedSizeGroup="TrackLyricist" />
+                  <ColumnDefinition Width="0" SharedSizeGroup="TrackComposer" />
+                  <ColumnDefinition Width="0" SharedSizeGroup="TrackArranger" />
+                  <ColumnDefinition Width="0" SharedSizeGroup="TrackGenre" />
+                  <ColumnDefinition Width="0" SharedSizeGroup="TrackDuration" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="#" Margin="26,0,9,0" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="{Binding TrackTitleColumn}" Margin="4,0,9,0" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="2" Text="{Binding TrackArtistColumn}" Margin="4,0,9,0" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="3" Text="{Binding TrackLyricistColumn}" Margin="4,0,9,0" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="4" Text="{Binding TrackComposerColumn}" Margin="4,0,9,0" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="5" Text="{Binding TrackArrangerColumn}" Margin="4,0,9,0" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="6" Text="{Binding TrackGenreColumn}" Margin="4,0,9,0" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="7" Text="{Binding TrackTimeColumn}" Margin="4,0,9,0" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                <Border Grid.Column="0" Classes="track-column-divider" DoubleTapped="AutoFitTrackColumn" ToolTip.Tip="{Binding TrackColumnFitLabel}" />
+                <Border Grid.Column="1" Classes="track-column-divider" DoubleTapped="AutoFitTrackColumn" ToolTip.Tip="{Binding TrackColumnFitLabel}" />
+                <Border Grid.Column="2" Classes="track-column-divider" DoubleTapped="AutoFitTrackColumn" ToolTip.Tip="{Binding TrackColumnFitLabel}" />
+                <Border Grid.Column="3" Classes="track-column-divider" DoubleTapped="AutoFitTrackColumn" ToolTip.Tip="{Binding TrackColumnFitLabel}" />
+                <Border Grid.Column="4" Classes="track-column-divider" DoubleTapped="AutoFitTrackColumn" ToolTip.Tip="{Binding TrackColumnFitLabel}" />
+                <Border Grid.Column="5" Classes="track-column-divider" DoubleTapped="AutoFitTrackColumn" ToolTip.Tip="{Binding TrackColumnFitLabel}" />
+                <Border Grid.Column="6" Classes="track-column-divider" DoubleTapped="AutoFitTrackColumn" ToolTip.Tip="{Binding TrackColumnFitLabel}" />
+                <Border Grid.Column="7" Classes="track-column-divider" DoubleTapped="AutoFitTrackColumn" ToolTip.Tip="{Binding TrackColumnFitLabel}" />
+              </Grid>
+            </Canvas>
+          </Border>
+          <ListBox Grid.Row="3" Name="TrackList" Classes="tracks compact" Background="{DynamicResource StudioTable}" BorderThickness="0" Padding="0" FontSize="13"
+                   ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto" ItemsSource="{Binding VisibleTracks}">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:TrackViewModel">
+                <Grid Classes="track-data-row" Background="Transparent">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="0" SharedSizeGroup="TrackOrder" />
+                    <ColumnDefinition Width="0" SharedSizeGroup="TrackTitle" />
+                    <ColumnDefinition Width="0" SharedSizeGroup="TrackArtist" />
+                    <ColumnDefinition Width="0" SharedSizeGroup="TrackLyricist" />
+                    <ColumnDefinition Width="0" SharedSizeGroup="TrackComposer" />
+                    <ColumnDefinition Width="0" SharedSizeGroup="TrackArranger" />
+                    <ColumnDefinition Width="0" SharedSizeGroup="TrackGenre" />
+                    <ColumnDefinition Width="0" SharedSizeGroup="TrackDuration" />
+                  </Grid.ColumnDefinitions>
+                  <Grid ColumnDefinitions="22,*">
+                    <Path IsVisible="{Binding IsComplete}" Data="M 1,7 L 5,11 L 13,2" Stroke="{DynamicResource StudioDone}" StrokeThickness="2.5"
+                          HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Text="{Binding Number}" Margin="4,0" Foreground="{DynamicResource StudioTrackNumber}" VerticalAlignment="Center" />
+                  </Grid>
+                  <ContentControl Grid.Column="1" Margin="3,1" IsVisible="{Binding Title.ShowCell}" Content="{Binding Title}" ContentTemplate="{StaticResource TrackTitleCell}" />
+                  <ContentControl Grid.Column="2" Margin="3,1" IsVisible="{Binding Artist.ShowCell}" Content="{Binding Artist}" ContentTemplate="{StaticResource MetadataCell}" />
+                  <ContentControl Grid.Column="3" Margin="3,1" IsVisible="{Binding Lyricist.ShowCell}" Content="{Binding Lyricist}" ContentTemplate="{StaticResource MetadataCell}" />
+                  <ContentControl Grid.Column="4" Margin="3,1" IsVisible="{Binding Composer.ShowCell}" Content="{Binding Composer}" ContentTemplate="{StaticResource MetadataCell}" />
+                  <ContentControl Grid.Column="5" Margin="3,1" IsVisible="{Binding Arranger.ShowCell}" Content="{Binding Arranger}" ContentTemplate="{StaticResource MetadataCell}" />
+                  <ContentControl Grid.Column="6" Margin="3,1" IsVisible="{Binding Genre.ShowCell}" Content="{Binding Genre}" ContentTemplate="{StaticResource MetadataCell}" />
+                  <ContentControl Grid.Column="7" Margin="3,1" IsVisible="{Binding Duration.ShowCell}" Content="{Binding Duration}" ContentTemplate="{StaticResource MetadataCell}" />
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Grid>
+      </Border>
+      <StackPanel Grid.Column="2" Spacing="6">
+        <TextBlock Text="{Binding CoverHeading}" FontWeight="Bold" />
+        <Border Name="CoverFrame" Classes="cover" Height="218" Background="{DynamicResource StudioPanel}" Padding="4" CornerRadius="4"
+                BorderBrush="{DynamicResource StudioLine}" BorderThickness="2" DragDrop.AllowDrop="True" Focusable="True"
+                PointerPressed="FocusCover" KeyDown="CoverKeyDown" DragDrop.DragOver="CoverDragOver"
+                DragDrop.DragLeave="CoverDragLeave" DragDrop.Drop="CoverDrop" ToolTip.Tip="{Binding CoverDropHint}"
+                AutomationProperties.Name="{Binding CoverHeading}">
+          <Grid>
+            <Image Source="{Binding CoverPreview}" Stretch="Uniform" />
+            <TextBlock Text="{Binding CoverDropLabel}" IsVisible="{Binding !HasCoverPreview}" TextWrapping="Wrap"
+                       FontSize="17" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Grid>
+        </Border>
+        <TextBlock Text="{Binding CoverPreviewStatus}" Classes="secondary" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding CoverDimensions}" IsVisible="{Binding CoverDimensions.Length}" FontSize="12" />
+        <TextBlock Text="{Binding CoverResolutionWarning}" IsVisible="{Binding CoverResolutionWarning.Length}" Foreground="{DynamicResource StudioWarningText}" FontSize="12" />
+        <TextBlock Text="{Binding CoverEmbedStatus}" IsVisible="{Binding HasCoverPreview}" Classes="secondary" FontSize="12" />
+        <WrapPanel>
+          <Button Classes="studio" IsEnabled="{Binding CanChooseCover}" Content="{Binding CoverSearchLabel}" Click="SearchCover" Margin="0,0,5,4" />
+          <Button Classes="text" Content="{Binding CoverActionsLabel}" IsEnabled="{Binding CanImportCover}">
+            <Button.Flyout><Flyout><StackPanel Spacing="4">
+              <Button Classes="text" Content="{Binding CoverImportLabel}" Click="ImportCover" />
+              <Button Classes="text" Content="{Binding CoverPasteLabel}" Click="PasteCover" />
+              <Button Classes="text" Content="{Binding CoverResetLabel}" Click="ResetCover" IsVisible="{Binding HasManualCover}" />
+            </StackPanel></Flyout></Button.Flyout>
+          </Button>
+        </WrapPanel>
+        <TextBlock x:Name="AlbumSummaryText" Classes="secondary" Text="{Binding AlbumSummary}" IsVisible="{Binding AlbumSummary.Length}"
+                   TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" FontSize="12" ToolTip.Tip="{Binding AlbumSummary}" />
+      </StackPanel>
+    </Grid>
+    <StackPanel Grid.Row="3" Margin="14,6,14,7" Spacing="5">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+        <WrapPanel>
+          <Button Classes="text" Content="{Binding LoadRipLabel}" Command="{Binding LoadRipCommand}" />
+          <Button Classes="text" Content="{Binding ExportLabel}" Command="{Binding ExportCommand}" ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding ExportTip}" />
+          <Button Classes="text" Content="{Binding VerifyLabel}" Command="{Binding VerifyCommand}" IsVisible="{Binding HasAccurateRip}"
+                  ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding VerifyTip}" />
+        </WrapPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+          <Button Classes="studio" Content="{Binding TagPreviewLabel}" IsEnabled="{Binding IsIdle}" IsVisible="{Binding DiscId.Length}">
+            <Button.Flyout><Flyout>
+              <ScrollViewer MaxHeight="480" Width="490" HorizontalScrollBarVisibility="Disabled">
+                <SelectableTextBlock Text="{Binding TagPreviewText}" TextWrapping="Wrap" Margin="0,0,8,0" />
+              </ScrollViewer>
+            </Flyout></Button.Flyout>
+          </Button>
+          <ComboBox ItemsSource="{Binding ExportFormats}" SelectedIndex="{Binding ExportFormatIndex, Mode=TwoWay}" IsEnabled="{Binding IsIdle}" />
+          <Button Classes="studio" Padding="8,4" Click="OpenEncoderSettings" IsEnabled="{Binding IsIdle}"
+                  ToolTip.Tip="{Binding EncoderSettingsLabel}" AutomationProperties.Name="{Binding EncoderSettingsLabel}">
+            <TextBlock Text="⚙" FontSize="18" />
+          </Button>
+          <Button Classes="rip" Content="{Binding StartRipLabel}" Command="{Binding StartRipCommand}" />
+        </StackPanel>
+      </Grid>
+      <Border Background="{DynamicResource StudioSoft}" CornerRadius="4" Padding="8,3">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+        <StackPanel IsVisible="{Binding LastSavedFolder.Length}">
+          <Button Classes="text" Command="{Binding OpenSavedFolderCommand}" ToolTip.Tip="{Binding LastSavedFolder}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="7">
+              <TextBlock Text="{Binding SavedPathLabel}" />
+              <TextBlock Grid.Column="1" Text="{Binding LastSavedFolder}" TextTrimming="CharacterEllipsis" />
+            </Grid>
+          </Button>
+          <TextBlock Text="{Binding SavedFolderNote}" IsVisible="{Binding SavedFolderNote.Length}" Classes="secondary" FontSize="11" />
+        </StackPanel>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+        <Button Classes="studio" Content="{Binding OpenSavedFolderLabel}" Command="{Binding OpenSavedFolderCommand}"
+                ToolTip.Tip="{Binding LastSavedFolder}" IsVisible="{Binding LastSavedFolder.Length}" />
+        <Button Classes="studio" Content="{Binding OpenSavedFolderInTagsLabel}" Click="OpenSavedFolderInTagEditor"
+                IsVisible="{Binding LastSavedFolder.Length}" IsEnabled="{Binding IsIdle}" />
+        <Button Classes="studio" Content="{Binding QualityLogsLabel}">
+          <Button.Flyout>
+            <Flyout>
+              <StackPanel Spacing="4">
+                <Button Content="{Binding LatestQualityLogLabel}" Click="OpenLatestQualityLog" IsVisible="{Binding LatestQualityLog.Length}" />
+                <Button Content="{Binding BrowseQualityLogLabel}" Click="BrowseQualityLog" />
+              </StackPanel>
+            </Flyout>
+          </Button.Flyout>
+        </Button>
+        <TextBlock Text="{Binding QualityLogErrorText}" IsVisible="{Binding QualityLogError}" VerticalAlignment="Center" />
+      </StackPanel>
+      </Grid>
+      </Border>
+      <Border Classes="verification" Classes.warning="{Binding ShowVerificationNotice}" Classes.success="{Binding HasVerificationSuccess}"
+              Classes.failure="{Binding HasVerificationFailure}" Padding="10,5" CornerRadius="3" IsVisible="{Binding HasVerification}">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+          <TextBlock Text="{Binding VerificationIcon}" FontWeight="Bold" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="1" Text="{Binding VerificationSummary}" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" />
+          <Button Grid.Column="2" Name="VerificationDetailsButton" Classes="text" Content="{Binding VerifyDetailsLabel}" IsVisible="{Binding HasVerificationTracks}">
+            <Button.Flyout>
+              <Flyout>
+                <ScrollViewer MaxHeight="420" MaxWidth="620">
+                  <SelectableTextBlock Text="{Binding VerificationText}" TextWrapping="Wrap" />
+                </ScrollViewer>
+              </Flyout>
+            </Button.Flyout>
+          </Button>
+        </Grid>
+      </Border>
+    </StackPanel>
+  </Grid>
+</Window>
+

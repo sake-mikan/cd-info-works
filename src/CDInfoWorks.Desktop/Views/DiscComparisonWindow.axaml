@@ -1,0 +1,80 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:CDInfoWorks.Desktop.ViewModels"
+        x:Class="CDInfoWorks.Desktop.Views.DiscComparisonWindow" x:DataType="vm:MainWindowViewModel"
+        Title="{Binding CompareSourcesLabel}" Width="1140" Height="720" MinWidth="720" MinHeight="450"
+        WindowStartupLocation="CenterOwner" Background="{DynamicResource StudioBackground}">
+  <Window.Resources>
+    <DataTemplate x:Key="CompareColumn" x:DataType="vm:MetadataSourceColumn">
+      <ItemsControl ItemsSource="{Binding Options}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:MetadataSourceOption">
+            <Button Classes="metadataCell" Command="{Binding Pick}" ToolTip.Tip="{Binding Record}"
+                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+              <TextBlock TextWrapping="Wrap"><Run Text="{Binding Prefix}" /><Run Text="{Binding Difference}" FontWeight="Bold" Foreground="{DynamicResource StudioWarningText}" /><Run Text="{Binding Suffix}" /></TextBlock>
+            </Button>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </DataTemplate>
+  </Window.Resources>
+  <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto" RowSpacing="7" Margin="15">
+    <Grid ColumnDefinitions="*,Auto">
+      <TextBlock Text="{Binding Status}" FontWeight="SemiBold" TextWrapping="Wrap" />
+      <Button Grid.Column="1" Classes="text" Content="{Binding CancelLabel}" Command="{Binding CancelCommand}" />
+    </Grid>
+    <ListBox Grid.Row="1" MaxHeight="120" ItemsSource="{Binding Candidates}" IsEnabled="{Binding IsIdle}">
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="vm:CandidateViewModel">
+          <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}" ToolTip.Tip="{Binding Edition}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Text="{Binding Source.Name}" Foreground="{Binding Source.Color}" FontWeight="SemiBold" />
+              <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+              <TextBlock Text="{Binding Edition}" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+          </CheckBox>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+    <WrapPanel Grid.Row="2">
+      <CheckBox Content="{Binding DifferencesLabel}" IsChecked="{Binding OnlyDifferences}" Margin="0,0,8,0" />
+      <Button Classes="studio" Content="{Binding ConfirmMajorityLabel}" Command="{Binding ConfirmMajorityCommand}" Margin="0,0,8,0"
+              IsVisible="{Binding ShowConfirmMajority}" ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding ConfirmMajorityTip}" />
+      <Button Classes="text" Content="{Binding RememberChoicesLabel}" Command="{Binding RememberChoicesCommand}"
+              IsEnabled="{Binding CanRememberChoices}" Margin="0,0,8,0" />
+      <TextBlock Text="{Binding MetadataReviewSummary}" VerticalAlignment="Center" />
+    </WrapPanel>
+    <Border Grid.Row="3" Background="{DynamicResource StudioMetal}" BorderBrush="{DynamicResource StudioCompareLine}" BorderThickness="0,1,0,1" Padding="7">
+      <Grid ColumnDefinitions="1.1*,*,*,*,*,*,*" ColumnSpacing="5">
+        <TextBlock Grid.Column="1" Text="Player" Foreground="{DynamicResource StudioPlayerText}" FontWeight="SemiBold" />
+        <TextBlock Grid.Column="2" Text="MusicBrainz" Foreground="{DynamicResource StudioMusicBrainzText}" FontWeight="SemiBold" />
+        <TextBlock Grid.Column="3" Text="freedb 日本語" Foreground="{DynamicResource StudioFreedbText}" FontWeight="SemiBold" />
+        <TextBlock Grid.Column="4" Text="CD Info Master" Foreground="{DynamicResource StudioMasterText}" FontWeight="SemiBold" TextWrapping="Wrap" />
+        <TextBlock Grid.Column="5" Text="Music Center for PC" Foreground="{DynamicResource StudioMusicCenterText}" FontWeight="SemiBold" TextWrapping="Wrap" />
+        <TextBlock Grid.Column="6" Text="{Binding AdoptedLabel}" FontWeight="SemiBold" />
+      </Grid>
+    </Border>
+    <ListBox Grid.Row="4" Classes="tracks" ItemsSource="{Binding ComparisonRows}" ScrollViewer.HorizontalScrollBarVisibility="Disabled" IsEnabled="{Binding IsIdle}">
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="vm:MetadataCellViewModel">
+          <Grid ColumnDefinitions="1.1*,*,*,*,*,*,*" ColumnSpacing="5" Margin="7,4">
+            <TextBlock Text="{Binding Label}" TextWrapping="Wrap" VerticalAlignment="Center" />
+            <ContentControl Grid.Column="1" Content="{Binding Player}" ContentTemplate="{StaticResource CompareColumn}" />
+            <ContentControl Grid.Column="2" Content="{Binding MusicBrainz}" ContentTemplate="{StaticResource CompareColumn}" />
+            <ContentControl Grid.Column="3" Content="{Binding Freedb}" ContentTemplate="{StaticResource CompareColumn}" />
+            <ContentControl Grid.Column="4" Content="{Binding CdInfoMaster}" ContentTemplate="{StaticResource CompareColumn}" />
+            <ContentControl Grid.Column="5" Content="{Binding MusicCenter}" ContentTemplate="{StaticResource CompareColumn}" />
+            <Border Grid.Column="6" Padding="4" Classes="adopted" Classes.pending="{Binding NeedsChoice}"
+                    Classes.suggested="{Binding ReviewRecommended}" ToolTip.Tip="{Binding Tooltip}">
+              <TextBlock Text="{Binding AdoptedValue}" TextWrapping="Wrap" VerticalAlignment="Center" />
+            </Border>
+          </Grid>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+    <StackPanel Grid.Row="5" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+      <Button Name="ApplyTags" Classes="rip" Content="{Binding ApplyCdTagsLabel}" Click="Apply" IsVisible="False" />
+      <Button Classes="text" Content="{Binding CloseReviewLabel}" Click="CloseReview" />
+    </StackPanel>
+  </Grid>
+</Window>

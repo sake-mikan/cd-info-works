@@ -1,0 +1,164 @@
+<Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Styles.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://CDInfoWorks.Desktop/Themes/ThemePalette.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Styles.Resources>
+  <Style Selector="Button.studio">
+    <Setter Property="Background" Value="{DynamicResource StudioMetal}" />
+    <Setter Property="Foreground" Value="{DynamicResource StudioText}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource StudioButtonLine}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="MinHeight" Value="30" />
+  </Style>
+  <Style Selector="Button.rip">
+    <Setter Property="Background" Value="{DynamicResource StudioPrimary}" />
+    <Setter Property="Foreground" Value="White" />
+    <Setter Property="BorderBrush" Value="{DynamicResource StudioPrimaryLine}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="MinHeight" Value="30" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="Button:pointerover:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource StudioHover}" />
+    <Setter Property="Foreground" Value="{DynamicResource StudioText}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource StudioHoverLine}" />
+  </Style>
+  <Style Selector="Button:pressed:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource StudioPressed}" />
+    <Setter Property="Foreground" Value="{DynamicResource StudioText}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource StudioPressedLine}" />
+  </Style>
+  <Style Selector="Button.rip:pointerover:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource StudioPrimaryHover}" />
+    <Setter Property="Foreground" Value="White" />
+    <Setter Property="BorderBrush" Value="{DynamicResource StudioPrimaryHoverLine}" />
+  </Style>
+  <Style Selector="Button.rip:pressed:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource StudioPrimaryPressed}" />
+    <Setter Property="Foreground" Value="White" />
+    <Setter Property="BorderBrush" Value="{DynamicResource StudioPrimaryPressedLine}" />
+  </Style>
+  <Style Selector="Button.text">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource StudioLink}" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="MinHeight" Value="30" />
+  </Style>
+  <Style Selector="Button.chip">
+    <Setter Property="Background" Value="{DynamicResource StudioChip}" />
+    <Setter Property="Foreground" Value="{DynamicResource StudioChipText}" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Padding" Value="8,3" />
+    <Setter Property="FontSize" Value="12" />
+  </Style>
+  <Style Selector="Button.metadataCell">
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="MinHeight" Value="27" />
+    <Setter Property="Padding" Value="3,2" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource StudioText}" />
+    <Setter Property="CornerRadius" Value="3" />
+  </Style>
+  <Style Selector="Button.metadataCell.empty">
+    <Setter Property="Foreground" Value="{DynamicResource StudioFaint}" />
+  </Style>
+  <Style Selector="Button.metadataCell.different">
+    <Setter Property="BorderThickness" Value="2,0,0,0" />
+    <Setter Property="BorderBrush" Value="{DynamicResource StudioConflictLine}" />
+  </Style>
+  <Style Selector="Button.metadataCell.pending">
+    <Setter Property="Background" Value="{DynamicResource StudioConflict}" />
+    <Setter Property="Foreground" Value="{DynamicResource StudioConflictText}" />
+  </Style>
+  <Style Selector="Button.metadataCell.suggested">
+    <Setter Property="Background" Value="{DynamicResource StudioSuggested}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource StudioSuggestedLine}" />
+  </Style>
+  <Style Selector="Border.adopted.pending">
+    <Setter Property="Background" Value="{DynamicResource StudioConflict}" />
+  </Style>
+  <Style Selector="Border.adopted.suggested">
+    <Setter Property="Background" Value="{DynamicResource StudioSuggested}" />
+  </Style>
+  <Style Selector="Button.text:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource StudioDisabled}" />
+  </Style>
+  <Style Selector="TextBlock.secondary">
+    <Setter Property="Foreground" Value="{DynamicResource StudioSecondary}" />
+  </Style>
+  <Style Selector="TextBlock.tocWarning">
+    <Setter Property="Foreground" Value="{DynamicResource StudioWarningText}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="Button.detailsPending:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource StudioAlertButton}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource StudioAlertLine}" />
+    <Setter Property="Foreground" Value="{DynamicResource StudioAlertText}" />
+  </Style>
+  <Style Selector="Button.detailsPending:pointerover:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource StudioAlert}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource StudioAlertHoverLine}" />
+    <Setter Property="Foreground" Value="{DynamicResource StudioAlertText}" />
+  </Style>
+  <Style Selector="Button.detailsPending:pressed:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource StudioAlertPressed}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource StudioAlertHoverLine}" />
+    <Setter Property="Foreground" Value="{DynamicResource StudioAlertText}" />
+  </Style>
+  <Style Selector="CheckBox.candidate">
+    <Setter Property="Padding" Value="5,3" />
+    <Setter Property="MinHeight" Value="46" />
+  </Style>
+  <Style Selector="CheckBox.candidate:checked">
+    <Setter Property="Background" Value="{DynamicResource StudioSelected}" />
+  </Style>
+  <Style Selector="ListBox.tracks ListBoxItem">
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="MinHeight" Value="30" />
+  </Style>
+  <Style Selector="ListBox.tracks ListBoxItem:nth-child(2n)">
+    <Setter Property="Background" Value="{DynamicResource StudioStriped}" />
+  </Style>
+  <Style Selector="ListBox.tracks.compact ListBoxItem">
+    <Setter Property="MinHeight" Value="25" />
+  </Style>
+  <Style Selector="ListBox.tracks.compact Button.metadataCell">
+    <Setter Property="MinHeight" Value="23" />
+    <Setter Property="Padding" Value="3,1" />
+    <Setter Property="FontSize" Value="13" />
+  </Style>
+  <Style Selector="Border.cover:focus">
+    <Setter Property="BorderBrush" Value="{DynamicResource StudioFocusLine}" />
+  </Style>
+  <Style Selector="Border.verification">
+    <Setter Property="Background" Value="{DynamicResource StudioInset}" />
+  </Style>
+  <Style Selector="Border.verification.warning">
+    <Setter Property="Background" Value="{DynamicResource StudioAlert}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource StudioAlertLine}" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+  <Style Selector="Border.verification.success">
+    <Setter Property="Background" Value="{DynamicResource StudioSuccess}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource StudioSuccessLine}" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+  <Style Selector="Border.verification.failure">
+    <Setter Property="Background" Value="{DynamicResource StudioError}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource StudioErrorLine}" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+  <Style Selector="Border.cover.drag">
+    <Setter Property="BorderBrush" Value="{DynamicResource StudioDragLine}" />
+    <Setter Property="Background" Value="{DynamicResource StudioDrag}" />
+  </Style>
+</Styles>

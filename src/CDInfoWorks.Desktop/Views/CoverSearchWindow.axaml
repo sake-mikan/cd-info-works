@@ -1,0 +1,48 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:CDInfoWorks.Desktop.ViewModels"
+        xmlns:mb="clr-namespace:CDInfoWorks.Infrastructure.Metadata.MusicBrainz;assembly=CDInfoWorks.Infrastructure"
+        x:Class="CDInfoWorks.Desktop.Views.CoverSearchWindow" x:DataType="vm:CoverSearchViewModel"
+        Title="{Binding Title}" Width="760" Height="510" MinWidth="590" MinHeight="420"
+        WindowStartupLocation="CenterOwner">
+  <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="18" RowSpacing="10">
+    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+      <StackPanel Spacing="4">
+        <TextBlock Text="{Binding AlbumLabel}" />
+        <TextBox Text="{Binding Album}" MaxLength="300" />
+      </StackPanel>
+      <StackPanel Grid.Column="1" Spacing="4">
+        <TextBlock Text="{Binding ArtistLabel}" />
+        <TextBox Text="{Binding Artist}" MaxLength="300" />
+      </StackPanel>
+    </Grid>
+    <WrapPanel Grid.Row="1">
+      <Button Content="{Binding SearchLabel}" Command="{Binding SearchCommand}" Margin="0,0,8,0" />
+      <Button Content="{Binding GoogleLabel}" Command="{Binding OpenGoogleCommand}" />
+    </WrapPanel>
+    <Grid Grid.Row="2" ColumnDefinitions="*,220" RowDefinitions="Auto,*" ColumnSpacing="12" RowSpacing="8">
+      <TextBlock Text="{Binding Status}" TextWrapping="Wrap" />
+      <ListBox Grid.Row="1" ItemsSource="{Binding Releases}" SelectedItem="{Binding Selected}">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="mb:CoverRelease">
+            <StackPanel Spacing="3" Margin="4">
+              <TextBlock Text="{Binding Title}" TextWrapping="Wrap" FontWeight="SemiBold" />
+              <TextBlock Text="{Binding Artist}" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding Edition}" TextWrapping="Wrap" FontSize="12" />
+            </StackPanel>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+      <StackPanel Grid.Column="1" Grid.RowSpan="2" Spacing="6">
+        <Border Height="220" Background="{DynamicResource StudioInset}" Padding="4" CornerRadius="4">
+          <Image Source="{Binding Preview}" Stretch="Uniform" />
+        </Border>
+        <TextBlock Text="{Binding PreviewStatus}" TextWrapping="Wrap" />
+      </StackPanel>
+    </Grid>
+    <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button Content="{Binding CancelLabel}" Click="Cancel" />
+      <Button Content="{Binding UseLabel}" IsEnabled="{Binding CanUse}" Click="Apply" />
+    </StackPanel>
+  </Grid>
+</Window>
