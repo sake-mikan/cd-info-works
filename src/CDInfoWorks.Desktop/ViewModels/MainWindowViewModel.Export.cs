@@ -33,7 +33,7 @@ public sealed partial class MainWindowViewModel
     [ObservableProperty] private bool autoVerify = true;
     [ObservableProperty] private bool autoLookupMusicBrainz;
     [ObservableProperty] private bool autoLookupFreedb;
-    [ObservableProperty] private bool autoLookupCdInfoMaster;
+    [ObservableProperty] private bool autoLookupCdInfoMaster = true;
     [ObservableProperty] private bool autoLookupPlayer = true;
     [ObservableProperty] private bool playCompletionSound;
     [ObservableProperty] private bool ejectAfterRip;
@@ -150,6 +150,9 @@ public sealed partial class MainWindowViewModel
         UseLocalAppDataForFfmpeg = settings.UseLocalAppDataForFfmpeg;
         FfmpegPath = settings.FfmpegPath;
         SkipFfmpegStartupPrompt = settings.SkipFfmpegStartupPrompt;
+        CheckForUpdates = settings.CheckForUpdates;
+        LastUpdateCheck = settings.LastUpdateCheck;
+        SkippedUpdateVersion = settings.SkippedUpdateVersion;
         if (encoderChanged) ShowEncoderSetupStatus(null);
         AlbumTemplate = settings.AlbumTemplate;
         TrackTemplate = settings.TrackTemplate;

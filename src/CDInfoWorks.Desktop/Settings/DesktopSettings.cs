@@ -26,6 +26,11 @@ internal sealed record DesktopSettings
     public bool UseLocalAppDataForFfmpeg { get; init; }
     /// <summary>Set by "Don't show this again" in the startup FFmpeg prompt. Saving still asks before downloading.</summary>
     public bool SkipFfmpegStartupPrompt { get; init; }
+    /// <summary>Checks GitHub for a newer release at startup, at most once a day.</summary>
+    public bool CheckForUpdates { get; init; } = true;
+    public DateTimeOffset? LastUpdateCheck { get; init; }
+    /// <summary>Set by "Skip this version". The startup check then stays quiet until a newer release.</summary>
+    public string? SkippedUpdateVersion { get; init; }
     public string AlbumTemplate { get; init; } = ExportNaming.DefaultFolder;
     public string TrackTemplate { get; init; } = ExportNaming.DefaultTrack;
     public bool UseFullWidthFileNameCharacters { get; init; }
@@ -42,7 +47,7 @@ internal sealed record DesktopSettings
     public bool? AutoLookup { get; init; } // Legacy shared preference.
     public bool? AutoLookupMusicBrainz { get; init; }
     public bool? AutoLookupFreedb { get; init; }
-    public bool AutoLookupCdInfoMaster { get; init; }
+    public bool AutoLookupCdInfoMaster { get; init; } = true;
     public bool AutoLookupPlayer { get; init; } = true;
     public bool SuggestMetadata { get; init; } = true;
     public int SourcePriority { get; init; }

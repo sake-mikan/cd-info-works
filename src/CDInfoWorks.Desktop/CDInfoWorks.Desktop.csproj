@@ -3,7 +3,7 @@
     <OutputType>WinExe</OutputType>
     <Product>CD Info Works</Product>
     <Company>CD Info Master Project</Company>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <InformationalVersion Condition="'$(EnableAccurateRip)' != 'true'">$(Version)-local-verification</InformationalVersion>
     <AssemblyTitle>CD Info Works</AssemblyTitle>
     <ApplicationIcon>Assets/CDInfoWorks.ico</ApplicationIcon>

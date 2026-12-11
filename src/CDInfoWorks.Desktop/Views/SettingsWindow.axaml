@@ -25,6 +25,7 @@
             <TextBlock Text="{Binding CompletionGroupLabel}" FontWeight="SemiBold" Margin="0,4,0,0" />
             <CheckBox Content="{Binding SoundLabel}" IsChecked="{Binding PlayCompletionSound}" />
             <CheckBox Content="{Binding EjectLabel}" IsChecked="{Binding EjectAfterRip}" />
+            <CheckBox x:Name="CheckForUpdatesSetting" Content="{Binding UpdateCheckLabel}" IsChecked="{Binding CheckForUpdates}" Margin="0,4,0,0" />
           </StackPanel>
         </ScrollViewer>
       </TabItem>

@@ -29,6 +29,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private CancellationTokenSource? operation;
     private DiscToc? toc;
     private string statusKey = "Status";
+    private string? statusText;
     private int? httpStatusCode;
     private int? resultCount;
     private bool showOffsetMessage;
@@ -48,6 +49,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
     /// <summary>Gets FFmpeg when saving needs it, after warning that none is set up.</summary>
     internal Func<bool, CancellationToken, Task<string>>? RequireEncoder { get; set; }
     internal bool SkipFfmpegStartupPrompt { get; set; }
+    internal bool CheckForUpdates { get; set; } = true;
+    internal DateTimeOffset? LastUpdateCheck { get; set; }
+    internal string? SkippedUpdateVersion { get; set; }
     internal FfmpegSetup? EncoderSetup { get; set; }
     internal Func<DriveId, DiscToc?, CancellationToken, Task>? EjectMediaAsync { get; set; }
     internal Action<CdDrive>? PlayerDriveChangeNotice { get; set; }
@@ -97,6 +101,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     public string HelpMenuLabel => Text("HelpMenu");
     public string GuideLabel => Text("GuideMenu");
     public string AboutMenuLabel => Text("AboutMenu");
+    public string UpdateMenuLabel => Text("UpdateMenu");
     private string? encoderSetupState;
     internal string? AutomaticallyInstalledFfmpeg => FindAutomaticFfmpeg(UseLocalAppDataForFfmpeg);
     internal string? FindAutomaticFfmpeg(bool useLocalAppData) => exporter?.AutomaticEncoder(useLocalAppData);
@@ -174,7 +179,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     public string DetailsLabel => Text("DetailsLabel");
     public string SelectionNotice => Text("SelectionNotice");
     public string TracksLabel => Text("TracksLabel");
-    public string Status => ripStageText ?? (Text(statusKey) + (httpStatusCode is int code ? $" (HTTP {code})" :
+    public string Status => ripStageText ?? statusText ?? (Text(statusKey) + (httpStatusCode is int code ? $" (HTTP {code})" :
         resultCount is int count ? $" ({count})" : "") + (showOffsetMessage ? " " + Text("StatusDirectVerifyUnavailable") : "") +
         (lookupResults.Length == 0 ? "" : "  " + string.Join("  /  ", lookupResults.Select(result =>
             $"{ProviderName(result.Provider)}  {Text(result.State)}{(result.Count is int n ? $" ({n})" : "")}"))));
@@ -300,10 +305,19 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private void SetStatus(string key, int? statusCode = null, int? count = null, bool showDirectOffsetMessage = false)
     {
         lookupResults = [];
+        statusText = null;
         statusKey = key;
         httpStatusCode = statusCode;
         resultCount = count;
         showOffsetMessage = showDirectOffsetMessage;
+        OnPropertyChanged(nameof(Status));
+    }
+
+    /// <summary>Shows a message that is not tied to a disc operation, such as the result of an update.</summary>
+    internal void ShowStatusText(string text)
+    {
+        SetStatus("Status");
+        statusText = text;
         OnPropertyChanged(nameof(Status));
     }
 

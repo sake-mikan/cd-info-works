@@ -77,6 +77,12 @@ $readme = $readme.Replace('src/CDInfoWorks.Desktop/Language/README.md', 'Languag
 $readme.Replace("CDInfoWorks-$version-win-x64.zip", "$name.zip") |
     Set-Content -Encoding UTF8 -NoNewline -LiteralPath (Join-Path $package 'README.md')
 
+# The in-app updater removes files that an older package installed but this one no longer ships.
+$manifestName = 'package-files.txt'
+$packageFiles = @(Get-ChildItem -LiteralPath $package -Recurse -File |
+    ForEach-Object { $_.FullName.Substring($package.Length + 1).Replace('\', '/') }) + $manifestName
+$packageFiles | Sort-Object -Unique | Set-Content -Encoding Ascii -LiteralPath (Join-Path $package $manifestName)
+
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $zip = Join-Path $output "$name.zip"
 [System.IO.Compression.ZipFile]::CreateFromDirectory($package, $zip, [System.IO.Compression.CompressionLevel]::Optimal, $false)

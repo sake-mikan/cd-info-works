@@ -1,0 +1,42 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="CDInfoWorks.Desktop.Views.UpdateDialog" x:ClassModifier="internal"
+        Width="540" SizeToContent="Height" CanResize="False" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner" Background="{DynamicResource StudioBackground}">
+  <StackPanel Margin="18" Spacing="12">
+    <TextBlock x:Name="Intro" FontWeight="SemiBold" TextWrapping="Wrap" />
+    <Border Background="{DynamicResource StudioStatus}" BorderBrush="{DynamicResource StudioLine}"
+            BorderThickness="1" CornerRadius="4" Padding="12">
+      <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto">
+        <TextBlock x:Name="CurrentLabel" Grid.Row="0" Margin="0,0,12,6" />
+        <TextBlock x:Name="Current" Grid.Row="0" Grid.Column="1" Margin="0,0,0,6" TextWrapping="Wrap" />
+        <TextBlock x:Name="NewLabel" Grid.Row="1" Margin="0,0,12,6" />
+        <TextBlock x:Name="New" Grid.Row="1" Grid.Column="1" Margin="0,0,0,6" FontWeight="SemiBold" TextWrapping="Wrap" />
+        <TextBlock x:Name="SizeLabel" Grid.Row="2" Margin="0,0,12,0" />
+        <TextBlock x:Name="Size" Grid.Row="2" Grid.Column="1" TextWrapping="Wrap" />
+      </Grid>
+    </Border>
+    <TextBlock x:Name="NotesLabel" FontWeight="SemiBold" />
+    <Border BorderBrush="{DynamicResource StudioLine}" BorderThickness="1" CornerRadius="4" Padding="10,8">
+      <ScrollViewer MaxHeight="220" HorizontalScrollBarVisibility="Disabled">
+        <SelectableTextBlock x:Name="Notes" TextWrapping="Wrap" />
+      </ScrollViewer>
+    </Border>
+    <HyperlinkButton x:Name="PageLink" Padding="0" />
+    <TextBlock x:Name="Hint" Classes="secondary" TextWrapping="Wrap" />
+    <Border x:Name="Status" IsVisible="False" Background="{DynamicResource StudioStatus}" BorderBrush="{DynamicResource StudioLine}"
+            BorderThickness="1" CornerRadius="4" Padding="12">
+      <StackPanel Spacing="8">
+        <TextBlock x:Name="Stage" FontWeight="SemiBold" TextWrapping="Wrap" />
+        <ProgressBar x:Name="TransferProgress" Height="8" Maximum="100" IsIndeterminate="True" />
+        <TextBlock x:Name="Amount" HorizontalAlignment="Right" IsVisible="False" />
+      </StackPanel>
+    </Border>
+    <Grid ColumnDefinitions="Auto,*,Auto">
+      <Button x:Name="Skip" Classes="studio" Click="SkipVersion" IsVisible="False" />
+      <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+        <Button x:Name="Dismiss" Classes="studio" IsCancel="True" Click="CloseDialog" />
+        <Button x:Name="Accept" Classes="rip" IsDefault="True" Click="AcceptUpdate" />
+      </StackPanel>
+    </Grid>
+  </StackPanel>
+</Window>

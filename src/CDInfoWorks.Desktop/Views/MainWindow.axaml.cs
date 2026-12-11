@@ -124,6 +124,18 @@ public partial class MainWindow : Window
         await guide.ShowDialog(this);
     }
 
+    /// <summary>Set by the app: checks GitHub for a newer release and offers to install it.</summary>
+    internal Func<Task>? CheckForUpdatesAsync { get; set; }
+
+    private async void CheckForUpdates(object? sender, RoutedEventArgs e)
+    {
+        if (CheckForUpdatesAsync is not { } check) return;
+        var item = this.FindControl<MenuItem>("UpdateMenuItem")!;
+        item.IsEnabled = false;
+        try { await check(); }
+        finally { item.IsEnabled = true; }
+    }
+
     private async void OpenAbout(object? sender, RoutedEventArgs e)
     {
         if (DataContext is not MainWindowViewModel vm) return;

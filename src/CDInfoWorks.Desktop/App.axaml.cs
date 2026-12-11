@@ -5,6 +5,7 @@ using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using CDInfoWorks.Application.Abstractions;
 using CDInfoWorks.Desktop.Settings;
+using CDInfoWorks.Desktop.Updates;
 using CDInfoWorks.Desktop.ViewModels;
 using CDInfoWorks.Desktop.Views;
 using CDInfoWorks.Domain.Discs;
@@ -13,6 +14,7 @@ using CDInfoWorks.Infrastructure.Exporting;
 using CDInfoWorks.Infrastructure.Metadata.MusicBrainz;
 using CDInfoWorks.Infrastructure.Networking;
 using CDInfoWorks.Infrastructure.Ripping;
+using CDInfoWorks.Infrastructure.Updates;
 using CDInfoWorks.Platform.Windows;
 using CDInfoWorks.Platform.Windows.Discs;
 
@@ -121,6 +123,11 @@ public partial class App : Avalonia.Application
                 }
             }
             vm.RememberOutputDirectory = window.SettingsStore.RememberOutputDirectory;
+            var updateApi = Uri.TryCreate(DesktopPaths.EnvironmentValue("UPDATE_API"), UriKind.Absolute, out var testApi) &&
+                (testApi.Scheme == Uri.UriSchemeHttps || testApi.IsLoopback) ? testApi : null;
+            var updater = new UpdateCoordinator(new AppUpdateClient(updates, ApplicationUserAgent.Create(appVersion), updateApi),
+                window, vm, () => desktop.Shutdown());
+            window.CheckForUpdatesAsync = () => updater.CheckNowAsync(startup.Token);
             var playerTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
             (string? Path, DateTime LastWrite, long Length)[]? playerStamps = null;
             var playerPolling = false;
@@ -145,12 +152,21 @@ public partial class App : Avalonia.Application
             async void OnOpened(object? sender, EventArgs args)
             {
                 window.Opened -= OnOpened;
-                if (setup is not null) _ = PrepareEncoderAsync(setup, startup.Token);
+                _ = StartupDialogsAsync(startup.Token);
+                _ = UpdateApplier.CleanUpAsync(startup.Token).ContinueWith(_ => { }, TaskScheduler.Default);
                 if (OperatingSystem.IsWindows()) playerStamps = await Task.Run(() => PlayerStamps(null));
                 if (exiting) return;
                 if (vm.RefreshDrivesCommand.CanExecute(null))
                     await vm.RefreshDrivesCommand.ExecuteAsync(null);
                 if (!exiting && OperatingSystem.IsWindows()) playerTimer.Start();
+            }
+
+            // One dialog at a time: FFmpeg first, then a newer version if there is one.
+            async Task StartupDialogsAsync(CancellationToken token)
+            {
+                await updater.ReportPreviousRunAsync(desktop.Args ?? []);
+                if (setup is not null) await PrepareEncoderAsync(setup, token);
+                if (!exiting && !token.IsCancellationRequested) await updater.CheckAtStartupAsync(token);
             }
 
             async Task PrepareEncoderAsync(FfmpegSetup installer, CancellationToken token)

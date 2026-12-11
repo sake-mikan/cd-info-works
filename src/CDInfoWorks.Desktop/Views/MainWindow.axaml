@@ -34,6 +34,27 @@
       <Setter Property="Foreground" Value="#123452" />
       <Setter Property="BorderBrush" Value="#8EC6FC" />
     </Style>
+    <!-- Classic Blue: the play button shares the header's blue, so it gets a brighter fill and a light outline. -->
+    <Style Selector="Grid.playback-light Button.rip.playback-button">
+      <Setter Property="Background">
+        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+          <GradientStop Color="#4F9BE3" Offset="0" />
+          <GradientStop Color="#2A73C2" Offset=".5" />
+          <GradientStop Color="#1C5CA3" Offset="1" />
+        </LinearGradientBrush>
+      </Setter>
+      <Setter Property="BorderBrush" Value="#D4E9FF" />
+    </Style>
+    <Style Selector="Grid.playback-light Button.rip.playback-button:pointerover:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#3D8BD6" />
+      <Setter Property="Foreground" Value="White" />
+      <Setter Property="BorderBrush" Value="#FFFFFF" />
+    </Style>
+    <Style Selector="Grid.playback-light Button.rip.playback-button:pressed:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#1A4F8C" />
+      <Setter Property="Foreground" Value="White" />
+      <Setter Property="BorderBrush" Value="#B5D6F7" />
+    </Style>
     <Style Selector="Grid.playback-light ToggleButton.playback-button:checked:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="#13624C" />
       <Setter Property="Foreground" Value="White" />
@@ -94,6 +115,7 @@
       </MenuItem>
       <MenuItem Header="{Binding HelpMenuLabel}">
         <MenuItem Header="{Binding GuideLabel}" Click="OpenGuide" />
+        <MenuItem x:Name="UpdateMenuItem" Header="{Binding UpdateMenuLabel}" Click="CheckForUpdates" />
         <MenuItem Header="{Binding AboutMenuLabel}" Click="OpenAbout" />
       </MenuItem>
     </Menu>

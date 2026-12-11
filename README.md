@@ -12,7 +12,7 @@ CD Info Worksは、音楽CDの取り込み・再生、読み取り結果の照�
 
 ## ダウンロードと動作環境
 
-配布ファイルは `CDInfoWorks-1.0.0-win-x64.zip` です。同じページの `.zip.sha256` でZIPのSHA-256を照合できます。 [GitHub Releases](https://github.com/sake-mikan/cd-info-works/releases/latest)
+配布ファイルは `CDInfoWorks-1.1.0-win-x64.zip` です。同じページの `.zip.sha256` でZIPのSHA-256を照合できます。 [GitHub Releases](https://github.com/sake-mikan/cd-info-works/releases/latest)
 
 - Windows 11 x64。.NETランタイムは配布ZIPに同梱しています。
 - 音楽CDの取り込み・再生には光学ドライブが必要です。
@@ -32,6 +32,12 @@ CD Info Worksは、音楽CDの取り込み・再生、読み取り結果の照�
 利用できるFFmpegが見つからない場合は、起動時にダウンロードサイズ（約109.5 MiB、保存後は約100.5 MiB）と配布元、保存先を表示し、ダウンロードしてよいか確認します。OKを押すと、GyanのFFmpeg 9.0.2 Essentials Build（GPLv3）をGitHub経由で取得します。キャンセルした場合は何もダウンロードしません。FFmpegがない間は起動のたびに確認しますが、「次回以降表示しない」をオンにすると起動時には表示しません。FFmpegが設定されていない状態でFLACなどの取り込みを始めると、FFmpegが必要なことを知らせ、ダウンロードするか確認します。WAVでの保存にFFmpegは不要です。設定を初期化すると、起動時の確認がまた表示されます。ダウンロードは途中でもキャンセルできます。SHA-256を確認し、既定では展開先の `tools\ffmpeg.exe` に保存します。配布元のライセンスも同じフォルダに保存します。 [外部依存と配布条件](docs/THIRD-PARTY-NOTICES.md#配布zipで使う外部ソフトウェア)
 
 「エンコーダ設定」では自動取得先をユーザーデータフォルダに切り替えたり、手元のFFmpegを指定したりできます。MP3用には `lame.exe` や `lame_enc.dll` も指定できます。
+
+### 新しいバージョンへの更新
+
+起動時に、GitHubで新しいバージョンが公開されていないか確認します（1日1回まで）。見つかった場合は、変更内容とダウンロードサイズを表示します。「更新して再起動」を押すと、配布ZIPをダウンロードしてSHA-256を照合し、アプリを終了して新しいバージョンに置き換えてから再起動します。設定、自動取得したFFmpeg、追加した言語ファイルはそのまま残ります。置き換えに失敗した場合は元のファイルに戻し、元のバージョンで起動します。「後で」を選ぶと次回以降の起動時にまた確認し、「このバージョンをスキップ」を選ぶとさらに新しいバージョンが出るまで表示しません。
+
+「ヘルプ」→「更新を確認」でいつでも確認できます。起動時の確認は「設定」→「一般」でオフにできます。Program Filesなど書き込めない場所に置いている場合は、検証済みのZIPを「ダウンロード」フォルダに保存して表示するので、展開して入れ替えてください。自動更新は1.1.0から使えます。1.0.0をお使いの場合は、一度だけ手動で入れ替えてください。
 
 ### Music Center for PC・Player 2.4と併用する
 
@@ -122,6 +128,6 @@ It also supports AccurateRip v1/v2 database verification and automatic drive off
 
 Rip to FLAC, ALAC, MP3 (LAME), AAC-LC, WAV, WMA Standard, or WMA Lossless, or create a CUE sheet with a single WAV or FLAC image. The tag editor supports MP3, FLAC, M4A, WAV, and WMA without re-encoding the audio.
 
-Download the Windows x64 ZIP, extract all files, and open `CD Info Works.exe`. The ZIP includes the .NET runtime. Choose **English** under **Settings → General → Language**, then save your settings. [GitHub Releases](https://github.com/sake-mikan/cd-info-works/releases/latest) · [Report an issue](https://github.com/sake-mikan/cd-info-works/issues)
+Download the Windows x64 ZIP, extract all files, and open `CD Info Works.exe`. The ZIP includes the .NET runtime. From version 1.1.0, the app checks GitHub for new releases at startup (at most once a day; this can be turned off) and can download, verify, and install an update, then restart. Choose **English** under **Settings → General → Language**, then save your settings. [GitHub Releases](https://github.com/sake-mikan/cd-info-works/releases/latest) · [Report an issue](https://github.com/sake-mikan/cd-info-works/issues)
 
 The detailed documentation is in Japanese. The translation guide is available in Japanese and English. [Architecture](docs/ARCHITECTURE.md) · [Tag editing](docs/TAG-EDITOR.md) · [Privacy](docs/PRIVACY.md) · [Translation guide](src/CDInfoWorks.Desktop/Language/README.md) · [MIT License](LICENSE)

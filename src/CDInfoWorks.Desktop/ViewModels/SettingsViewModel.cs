@@ -51,6 +51,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         selectedTheme = Themes.First(theme => theme.Id == main.ThemeId);
         playCompletionSound = main.PlayCompletionSound;
         ejectAfterRip = main.EjectAfterRip;
+        checkForUpdates = main.CheckForUpdates;
         lamePath = main.LamePath;
         outputDirectory = main.OutputDirectory;
         var options = main.EncodingOptions;
@@ -99,6 +100,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty] private int suggestionOrder;
     [ObservableProperty] private UiLanguage? selectedLanguage;
     [ObservableProperty] private bool playCompletionSound;
+    [ObservableProperty] private bool checkForUpdates;
     [ObservableProperty] private bool ejectAfterRip;
     [ObservableProperty] private ThemeOption? selectedTheme;
     public IReadOnlyList<ThemeOption> Themes { get; }
@@ -252,6 +254,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     public IReadOnlyList<UiLanguage> Languages => UiStrings.Languages;
     public string SoundLabel => main.Text("SoundLabel");
     public string EjectLabel => main.Text("EjectLabel");
+    public string UpdateCheckLabel => main.Text("UpdateCheckSetting");
     public string LameHint => main.Text("LamePathHint");
     public string BrowseEncoderLabel => main.Text("BrowseEncoderLabel");
     public string OutputDirectoryLabel => main.Text("OutputDirectoryLabel");
@@ -328,6 +331,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         {
             FfmpegPath = selectedFfmpeg, UseLocalAppDataForFfmpeg = UseLocalAppDataForFfmpeg,
             SkipFfmpegStartupPrompt = main.SkipFfmpegStartupPrompt,
+            CheckForUpdates = CheckForUpdates, LastUpdateCheck = main.LastUpdateCheck, SkippedUpdateVersion = main.SkippedUpdateVersion,
             AlbumTemplate = AlbumTemplate, TrackTemplate = TrackTemplate,
             UseFullWidthFileNameCharacters = UseFullWidthFileNameCharacters,
             FormatIndex = FormatIndex, IncludeCover = IncludeCover, AutoVerify = AutoVerify, SaveAlbumLogs = SaveAlbumLogs,
