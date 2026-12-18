@@ -566,8 +566,8 @@
     "UpdateCompleted": "v{0} に更新しました。",
     "UpdateRolledBack": "更新を完了できなかったため、元のバージョンのまま起動しました。詳しくは {0} を確認してください。",
     "UpdateCheckSetting": "起動時に新しいバージョンを確認する（1日1回まで、GitHubに接続します）",
-    "FreedbSubmitMenu": "freeDB日本語に送信…",
-    "FreedbSubmitTitle": "freeDB日本語に送信",
+    "FreedbSubmitMenu": "freedb 日本語に送信…",
+    "FreedbSubmitTitle": "freedb 日本語に送信",
     "FreedbSubmitIntro": "画面で確認した曲名などを freedb 日本語に送信します。下に表示しているテキストを、そのまま送ります。",
     "FreedbSubmitWarning": "この通信は暗号化されないHTTPです。メールアドレスも暗号化されずに送られます。「送信」すると、サーバーにある同じ分類・同じディスクIDの登録内容がすぐに上書きされ、元に戻せません。「テスト送信」はサーバーの確認だけで、登録内容は変わりません。",
     "FreedbSubmitPending": "候補どうしで値が異なり、まだ選んでいない項目が {0} 件あります。その項目は空欄のまま送信されます。先にメイン画面で選ぶと、入力済みにできます。",
@@ -642,6 +642,9 @@
     "CdInfoMasterSubmitTimedOut": "確認を待つ時間（10分）が過ぎました。もう一度「ブラウザで確認して送信」を押してください。",
     "CdInfoMasterSubmitBrowserFailed": "ブラウザで確認ページを開けませんでした。",
     "CdInfoMasterSubmitUnsupported": "このディスクは CD Info Master に投稿できません。音楽トラックだけで、1曲目から始まるCDが対象です。",
-    "CdInfoMasterSubmitMissing": "アルバム名と、すべての曲名が必要です。空の項目：{0}。メイン画面で候補を選ぶか、入力してください。"
+    "CdInfoMasterSubmitMissing": "アルバム名と、すべての曲名が必要です。空になっているもの：{0}。メイン画面で候補を選ぶか、入力してください。",
+    "CdInfoMasterSubmitMissingAlbum": "アルバム名",
+    "CdInfoMasterSubmitMissingTracks": "{0}曲目の曲名",
+    "CdInfoMasterSubmitMissingSeparator": "、"
   }
 }

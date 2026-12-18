@@ -36,6 +36,8 @@ public partial class MainWindow
             FontFamily = new FontFamily("Consolas, monospace")
         };
         ScrollViewer.SetHorizontalScrollBarVisibility(preview, Avalonia.Controls.Primitives.ScrollBarVisibility.Auto);
+        // A scroll bar that overlays the text hides the last line; keep it beside the text instead.
+        ScrollViewer.SetAllowAutoHide(preview, false);
         var test = new Button { Content = vm.Text("FreedbSubmitTest") };
         var send = new Button { Content = vm.Text("FreedbSubmitSend"), Classes = { "studio" } };
         var close = new Button { Content = vm.Text("TagClose"), IsCancel = true };

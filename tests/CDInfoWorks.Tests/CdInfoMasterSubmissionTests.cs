@@ -210,3 +210,13 @@ public sealed class CdInfoMasterSubmissionTests
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) => respond(request);
     }
 }
+
+public sealed class CdInfoMasterSubmitWindowTests
+{
+    [Theory]
+    [InlineData(new[] { 1 }, "1")]
+    [InlineData(new[] { 1, 2, 3, 4, 5, 6, 7, 8 }, "1–8")]
+    [InlineData(new[] { 1, 2, 3, 5, 7, 8 }, "1–3, 5, 7–8")]
+    public void TrackRangesCollapsesRuns(int[] numbers, string expected) =>
+        Assert.Equal(expected, CDInfoWorks.Desktop.Views.CdInfoMasterSubmitWindow.TrackRanges(numbers));
+}

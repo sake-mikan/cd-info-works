@@ -642,6 +642,9 @@
     "CdInfoMasterSubmitTimedOut": "The 10-minute verification window has passed. Press \"Verify in browser and send\" again.",
     "CdInfoMasterSubmitBrowserFailed": "The verification page could not be opened in the browser.",
     "CdInfoMasterSubmitUnsupported": "This disc cannot be submitted to CD Info Master. Only CDs with audio tracks only, starting at track 1, are supported.",
-    "CdInfoMasterSubmitMissing": "The album title and every track title are required. Empty: {0}. Choose a candidate or type them in the main window."
+    "CdInfoMasterSubmitMissing": "The album title and every track title are required. Empty: {0}. Choose a candidate or type them in the main window.",
+    "CdInfoMasterSubmitMissingAlbum": "album title",
+    "CdInfoMasterSubmitMissingTracks": "titles of tracks {0}",
+    "CdInfoMasterSubmitMissingSeparator": ", "
   }
 }

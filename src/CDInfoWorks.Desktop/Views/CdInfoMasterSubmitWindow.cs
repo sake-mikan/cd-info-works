@@ -35,13 +35,14 @@ internal sealed class CdInfoMasterSubmitWindow : Window
         FontFamily = new FontFamily("Consolas, Cascadia Mono, monospace"), FontSize = 11
     };
     private readonly TextBlock problems = new() { TextWrapping = TextWrapping.Wrap, Foreground = Brushes.IndianRed, IsVisible = false };
-    private readonly TextBlock status = new() { TextWrapping = TextWrapping.Wrap };
+    private readonly TextBlock status = new() { TextWrapping = TextWrapping.Wrap, FontWeight = FontWeight.SemiBold };
     private readonly TextBox ticketBox = new() { Width = 360 };
     private readonly StackPanel pastePanel = new() { Orientation = Orientation.Horizontal, Spacing = 8, IsVisible = false };
-    private readonly StackPanel resultPanel = new() { Orientation = Orientation.Horizontal, Spacing = 8, IsVisible = false };
-    private readonly SelectableTextBlock resultId = new() { FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center };
+    private readonly StackPanel resultPanel = new() { Orientation = Orientation.Horizontal, Spacing = 10, IsVisible = false };
+    private readonly SelectableTextBlock resultId = new() { FontWeight = FontWeight.SemiBold, FontSize = 18, VerticalAlignment = VerticalAlignment.Center };
     private readonly Button send = new() { Classes = { "studio" } };
     private readonly Button close = new() { IsCancel = true };
+    private readonly StackPanel form = new() { Spacing = 10 };
     private SubmissionPayload payload = new("", [], []);
     private CancellationTokenSource? waiting;
     private TaskCompletionSource<string>? pasted;
@@ -115,30 +116,46 @@ internal sealed class CdInfoMasterSubmitWindow : Window
         close.Click += (_, _) => Close();
         agree.IsCheckedChanged += (_, _) => UpdateSendState();
 
-        Content = new ScrollViewer
+        foreach (var child in new Control[]
+                 {
+                     new TextBlock { Text = string.Join("\n\n", notes), TextWrapping = TextWrapping.Wrap },
+                     terms,
+                     new StackPanel { Orientation = Orientation.Horizontal, Spacing = 16, Children = { asNew, asCorrection } },
+                     new TextBlock { Text = vm.Text("CdInfoMasterSubmitComment") },
+                     comment,
+                     new TextBlock { Text = vm.Text("CdInfoMasterSubmitPreview") },
+                     preview,
+                     problems,
+                     new TextBlock { Text = vm.Text("CdInfoMasterSubmitPrivacy"), TextWrapping = TextWrapping.Wrap, Opacity = 0.8 }
+                 })
+            form.Children.Add(child);
+        ScrollViewer.SetAllowAutoHide(preview, false);
+        // The status line sits at the top; leave no gap there until there is something to say.
+        status.IsVisible = false;
+        status.PropertyChanged += (_, e) =>
         {
-            MaxHeight = 760,
-            Content = new StackPanel
+            if (e.Property == TextBlock.TextProperty) status.IsVisible = !string.IsNullOrEmpty(status.Text);
+        };
+
+        // The buttons stay outside the scrolling area so they are never pushed off the window.
+        var buttons = new StackPanel
+        {
+            Margin = new Thickness(18, 4, 18, 18), HorizontalAlignment = HorizontalAlignment.Right, Orientation = Orientation.Horizontal,
+            Spacing = 8, Children = { send, close }
+        };
+        DockPanel.SetDock(buttons, Dock.Bottom);
+        Content = new DockPanel
+        {
+            MaxHeight = 820,
+            Children =
             {
-                Margin = new Thickness(18), Spacing = 10,
-                Children =
+                buttons,
+                new ScrollViewer
                 {
-                    new TextBlock { Text = string.Join("\n\n", notes), TextWrapping = TextWrapping.Wrap },
-                    terms,
-                    new StackPanel { Orientation = Orientation.Horizontal, Spacing = 16, Children = { asNew, asCorrection } },
-                    new TextBlock { Text = vm.Text("CdInfoMasterSubmitComment") },
-                    comment,
-                    new TextBlock { Text = vm.Text("CdInfoMasterSubmitPreview") },
-                    preview,
-                    problems,
-                    new TextBlock { Text = vm.Text("CdInfoMasterSubmitPrivacy"), TextWrapping = TextWrapping.Wrap, Opacity = 0.8 },
-                    status,
-                    pastePanel,
-                    resultPanel,
-                    new StackPanel
+                    Content = new StackPanel
                     {
-                        HorizontalAlignment = HorizontalAlignment.Right, Orientation = Orientation.Horizontal, Spacing = 8,
-                        Children = { send, close }
+                        Margin = new Thickness(18, 18, 18, 8), Spacing = 10,
+                        Children = { status, pastePanel, resultPanel, form }
                     }
                 }
             }
@@ -158,10 +175,40 @@ internal sealed class CdInfoMasterSubmitWindow : Window
         problems.IsVisible = !payload.CanSend;
         problems.Text = string.Join("\n", new[]
         {
-            payload.Missing.Count > 0 ? vm.FormatText("CdInfoMasterSubmitMissing", string.Join(", ", payload.Missing)) : null,
+            payload.Missing.Count > 0 ? vm.FormatText("CdInfoMasterSubmitMissing", DescribeMissing(payload.Missing)) : null,
             payload.Problems.Count > 0 ? vm.FormatText("CdInfoMasterSubmitTooLong", string.Join(", ", payload.Problems)) : null
         }.Where(line => line is not null));
         UpdateSendState();
+    }
+
+    /// <summary>Puts the payload paths of empty required values ("album.title", "tracks[2].title") into words.</summary>
+    private string DescribeMissing(IReadOnlyList<string> missing)
+    {
+        var parts = new List<string>();
+        if (missing.Contains("album.title")) parts.Add(vm.Text("CdInfoMasterSubmitMissingAlbum"));
+        var numbers = missing
+            .Select(path => System.Text.RegularExpressions.Regex.Match(path, @"^tracks\[(\d+)\]\.title$"))
+            .Where(match => match.Success)
+            .Select(match => 1 + int.Parse(match.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture))
+            .Order().ToList();
+        if (numbers.Count > 0) parts.Add(vm.FormatText("CdInfoMasterSubmitMissingTracks", TrackRanges(numbers)));
+        parts.AddRange(missing.Where(path => path != "album.title" && !path.StartsWith("tracks[", StringComparison.Ordinal)));
+        return string.Join(vm.Text("CdInfoMasterSubmitMissingSeparator"), parts);
+    }
+
+    /// <summary>1, 2, 3, 5, 7, 8 → "1–3, 5, 7–8".</summary>
+    internal static string TrackRanges(IReadOnlyList<int> numbers)
+    {
+        var ranges = new List<string>();
+        for (var i = 0; i < numbers.Count;)
+        {
+            var j = i;
+            while (j + 1 < numbers.Count && numbers[j + 1] == numbers[j] + 1) j++;
+            ranges.Add(j == i ? numbers[i].ToString(System.Globalization.CultureInfo.InvariantCulture)
+                : $"{numbers[i]}–{numbers[j]}");
+            i = j + 1;
+        }
+        return string.Join(", ", ranges);
     }
 
     private void UpdateSendState() =>
@@ -221,6 +268,8 @@ internal sealed class CdInfoMasterSubmitWindow : Window
                 PendingSubmissionStore.Delete(Key);
                 resultId.Text = result.SubmissionId;
                 resultPanel.IsVisible = true;
+                form.IsVisible = false;
+                send.IsVisible = false;
                 status.Text = vm.Text("CdInfoMasterSubmitAccepted");
                 vm.ShowStatusText(vm.FormatText("CdInfoMasterSubmitAcceptedStatus", result.SubmissionId));
                 break;
