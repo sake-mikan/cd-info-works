@@ -111,6 +111,7 @@
         <Separator />
         <MenuItem Header="{Binding MusicBrainzSubmitLabel}" IsEnabled="{Binding HasToc}" Click="SubmitToMusicBrainz" />
         <MenuItem Header="{Binding CdInfoMasterSubmitLabel}" IsEnabled="{Binding HasToc}" Click="SubmitToCdInfoMaster" />
+        <MenuItem Header="{Binding FreedbSubmitLabel}" IsEnabled="{Binding HasToc}" Click="SubmitToFreedb" />
       </MenuItem>
       <MenuItem Header="{Binding ToolsMenuLabel}" IsEnabled="{Binding IsIdle}">
         <MenuItem Header="{Binding ExportLabel}" Command="{Binding ExportCommand}" />
