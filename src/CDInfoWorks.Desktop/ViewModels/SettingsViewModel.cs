@@ -332,6 +332,7 @@ public sealed partial class SettingsViewModel : ObservableObject
             FfmpegPath = selectedFfmpeg, UseLocalAppDataForFfmpeg = UseLocalAppDataForFfmpeg,
             SkipFfmpegStartupPrompt = main.SkipFfmpegStartupPrompt,
             CheckForUpdates = CheckForUpdates, LastUpdateCheck = main.LastUpdateCheck, SkippedUpdateVersion = main.SkippedUpdateVersion,
+            CdInfoMasterTermsAccepted = main.CdInfoMasterTermsAccepted,
             AlbumTemplate = AlbumTemplate, TrackTemplate = TrackTemplate,
             UseFullWidthFileNameCharacters = UseFullWidthFileNameCharacters,
             FormatIndex = FormatIndex, IncludeCover = IncludeCover, AutoVerify = AutoVerify, SaveAlbumLogs = SaveAlbumLogs,

@@ -7,6 +7,7 @@ CD Info Worksは、曲情報の検索、照合、エンコーダーの取得に�
 | MusicBrainz | MusicBrainz Disc ID、詳しい情報を取得する際のリリースID。ジャケット検索では入力したアルバム名とアーティスト名。User-Agentにはアプリ名・バージョンと開発元のお問い合わせURL `https://cdinfo-master.com/contact/` を含めます。 |
 | freedb 日本語 | freedb Disc ID、曲数、曲の開始位置、ディスク長、データ取得に必要な分類名。固定の識別情報（`anonymous`、`localhost`、アプリ名とバージョン）を使います。この接続はHTTPです。 |
 | CD Info Master | MusicBrainz Disc ID、順番どおりの曲長。検索に使える場合はJANと規格品番も送ります。 |
+| CD Info Master（投稿） | 「メタデータ」→「CD Info Master に投稿」で送信したときだけ、画面に表示した内容を送ります。送るのは、ディスク構成（TOC）とディスクID、アルバム名・曲名・クレジットなどの選んだ値、JAN、規格品番、AccurateRipの照合結果、任意のコメントです。パソコン名、ユーザー名、ファイルの場所、メールアドレスは送りません。送る前に、既定のブラウザーで確認ページを開いてロボットでないことを確かめます。確認ページは、アプリがパソコン内（127.0.0.1）で一時的に待ち受けているアドレスへ、使い捨ての確認コードを返します。投稿は運営者の確認後に反映されます。受付の上限などで送れなかった投稿は、`%LOCALAPPDATA%\CDInfoWorks\submissions` に残し、送り直しに使います。投稿規約に同意した版を設定に保存します。 |
 | Cover Art Archive / Internet Archive | MusicBrainzのリリースIDで表ジャケットを取得します。 |
 | AccurateRip | ディスク構成から計算した検索用ID。トラックのCRCは端末内で照合します。補正値の自動取得では、ドライブ名を送らずに補正値一覧をダウンロードします（起動中に最大1回）。User-AgentにはMusicBrainzと同じく、アプリ名・バージョンと開発元のお問い合わせURLを含めます。 |
 | GitHub / GyanのFFmpeg配布先 | FFmpegが見つからない場合、サイズと保存先を表示して確認し、同意したときだけWindows向けの決まった版をダウンロードします。 |

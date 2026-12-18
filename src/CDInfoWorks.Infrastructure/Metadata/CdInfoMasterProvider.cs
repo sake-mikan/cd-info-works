@@ -21,6 +21,13 @@ public sealed class CdInfoMasterProvider(HttpClient http, Uri baseUrl) : IMetada
 
     public ProviderDescriptor Descriptor { get; } = new(MetadataProviderIds.CdInfoMaster, new(true, false, true, true));
 
+    /// <summary>The site the provider talks to; submissions go to the same site.</summary>
+    public Uri BaseUrl => baseUrl;
+
+    public Task<CdInfoMaster.SubmissionResult> SubmitAsync(string ticket, Guid idempotencyKey, string payload, string clientVersion,
+        CancellationToken cancellationToken) =>
+        CdInfoMaster.CdInfoMasterSubmission.SubmitAsync(http, baseUrl, ticket, idempotencyKey, payload, clientVersion, cancellationToken);
+
     public async Task<IReadOnlyList<MetadataCandidate>> SearchAsync(MetadataQuery query, CancellationToken cancellationToken)
     {
         var request = CreateRequest(query);

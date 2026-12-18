@@ -31,6 +31,8 @@ internal sealed record DesktopSettings
     public DateTimeOffset? LastUpdateCheck { get; init; }
     /// <summary>Set by "Skip this version". The startup check then stays quiet until a newer release.</summary>
     public string? SkippedUpdateVersion { get; init; }
+    /// <summary>The CD Info Master submission terms version the user agreed to.</summary>
+    public string? CdInfoMasterTermsAccepted { get; init; }
     public string AlbumTemplate { get; init; } = ExportNaming.DefaultFolder;
     public string TrackTemplate { get; init; } = ExportNaming.DefaultTrack;
     public bool UseFullWidthFileNameCharacters { get; init; }
