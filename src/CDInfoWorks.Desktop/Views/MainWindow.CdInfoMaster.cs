@@ -13,6 +13,11 @@ public partial class MainWindow
             await UpdateDialog.ShowMessageAsync(this, vm, vm.Text("CdInfoMasterSubmitUnsupported"), vm.Text("CdInfoMasterSubmitTitle"));
             return;
         }
+        if (!Infrastructure.Metadata.CdInfoMasterProvider.ValidBaseUrl(site.BaseUrl))
+        {
+            await UpdateDialog.ShowMessageAsync(this, vm, vm.Text("CdInfoMasterSubmitBadSite"), vm.Text("CdInfoMasterSubmitTitle"));
+            return;
+        }
         var window = new CdInfoMasterSubmitWindow(vm, SettingsStore, site, toc, Updates.UpdateCoordinator.Current.ToString(3)) { Icon = Icon };
         await window.ShowDialog(this);
     }

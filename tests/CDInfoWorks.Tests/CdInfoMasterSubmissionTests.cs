@@ -183,6 +183,32 @@ public sealed class CdInfoMasterSubmissionTests
     }
 
     [Fact]
+    public async Task ConnectionDroppedWhileReadingTheAnswerIsKeptForRetry()
+    {
+        using var http = new HttpClient(new Handler(_ => Task.FromResult(
+            new HttpResponseMessage(HttpStatusCode.Accepted) { Content = new StreamContent(new BrokenStream()) })));
+        var result = await CdInfoMasterSubmission.SubmitAsync(http, new("https://cdinfo-master.com"), Ticket, Guid.NewGuid(), "{}", "1.2.0", default);
+        Assert.Equal(SubmissionOutcome.Failed, result.Outcome);
+        Assert.Equal("network", result.Error);
+        Assert.True(result.KeepForRetry);
+    }
+
+    [Fact]
+    public async Task IdleConnectionDoesNotHoldUpTheCallback()
+    {
+        const string nonce = "nonce_nonce_nonce_1";
+        using var receiver = new LoopbackTicketReceiver(nonce, "<p>ok</p>");
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        var waiting = receiver.WaitAsync(timeout.Token);
+        using var idle = new TcpClient();
+        await idle.ConnectAsync(IPAddress.Loopback, receiver.Port); // Sends nothing, like a browser preconnect.
+        var started = System.Diagnostics.Stopwatch.StartNew();
+        Assert.StartsWith("HTTP/1.1 200", await GetAsync(receiver.Port, $"/callback?ticket={Ticket}&nonce={nonce}"));
+        Assert.Equal(Ticket, await waiting);
+        Assert.True(started.Elapsed < TimeSpan.FromSeconds(3), started.Elapsed.ToString());
+    }
+
+    [Fact]
     public async Task LoopbackReceiverStopsWhenCancelled()
     {
         using var receiver = new LoopbackTicketReceiver("nonce_nonce_nonce_1", "");
@@ -204,6 +230,22 @@ public sealed class CdInfoMasterSubmissionTests
 
     private static HttpResponseMessage Json(HttpStatusCode status, string json) =>
         new(status) { Content = new StringContent(json, Encoding.UTF8, "application/json") };
+
+    private sealed class BrokenStream : Stream
+    {
+        public override bool CanRead => true;
+        public override bool CanSeek => false;
+        public override bool CanWrite => false;
+        public override long Length => throw new NotSupportedException();
+        public override long Position { get => 0; set => throw new NotSupportedException(); }
+        public override int Read(byte[] buffer, int offset, int count) => throw new IOException("connection reset");
+        public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default) =>
+            ValueTask.FromException<int>(new IOException("connection reset"));
+        public override void Flush() { }
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        public override void SetLength(long value) => throw new NotSupportedException();
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+    }
 
     private sealed class Handler(Func<HttpRequestMessage, Task<HttpResponseMessage>> respond) : HttpMessageHandler
     {

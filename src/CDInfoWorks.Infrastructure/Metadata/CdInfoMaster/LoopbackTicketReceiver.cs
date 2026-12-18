@@ -31,22 +31,42 @@ public sealed class LoopbackTicketReceiver : IDisposable
     public async Task<string> WaitAsync(CancellationToken cancellationToken)
     {
         using var stop = cancellationToken.Register(listener.Stop);
+        var found = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
         while (true)
         {
+            // Connections are served side by side, so an idle one (a browser's preconnect) cannot hold up the real callback.
+            var accept = listener.AcceptTcpClientAsync(cancellationToken).AsTask();
+            if (await Task.WhenAny(accept, found.Task).ConfigureAwait(false) == found.Task)
+            {
+                Observe(accept);
+                return await found.Task.ConfigureAwait(false);
+            }
             TcpClient client;
-            try { client = await listener.AcceptTcpClientAsync(cancellationToken).ConfigureAwait(false); }
-            catch (Exception ex) when (ex is SocketException or ObjectDisposedException or InvalidOperationException)
+            try { client = await accept.ConfigureAwait(false); }
+            catch (Exception ex) when (ex is SocketException or ObjectDisposedException or InvalidOperationException or OperationCanceledException)
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 throw;
             }
-            using (client)
-            {
-                var ticket = await HandleAsync(client, cancellationToken).ConfigureAwait(false);
-                if (ticket is not null) return ticket;
-            }
+            _ = ServeAsync(client, found, cancellationToken);
         }
     }
+
+    private async Task ServeAsync(TcpClient client, TaskCompletionSource<string> found, CancellationToken cancellationToken)
+    {
+        using (client)
+        {
+            try
+            {
+                if (await HandleAsync(client, cancellationToken).ConfigureAwait(false) is { } ticket) found.TrySetResult(ticket);
+            }
+            catch (Exception ex) when (ex is ObjectDisposedException or InvalidOperationException or OperationCanceledException) { }
+        }
+    }
+
+    /// <summary>Keeps a task that is no longer awaited from surfacing as an unobserved exception.</summary>
+    public static void Observe(Task task) =>
+        task.ContinueWith(static t => _ = t.Exception, CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted, TaskScheduler.Default);
 
     private async Task<string?> HandleAsync(TcpClient client, CancellationToken cancellationToken)
     {

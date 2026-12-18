@@ -45,6 +45,7 @@ internal sealed class CdInfoMasterSubmitWindow : Window
     private readonly StackPanel form = new() { Spacing = 10 };
     private SubmissionPayload payload = new("", [], []);
     private CancellationTokenSource? waiting;
+    private bool termsChanged;
     private TaskCompletionSource<string>? pasted;
 
     internal CdInfoMasterSubmitWindow(MainWindowViewModel vm, DesktopSettingsStore settingsStore, CdInfoMasterProvider site, DiscToc toc,
@@ -67,7 +68,10 @@ internal sealed class CdInfoMasterSubmitWindow : Window
         agree.Content = vm.Text("CdInfoMasterSubmitAgree");
         agree.IsChecked = termsAccepted;
         var openTerms = new Button { Content = vm.Text("CdInfoMasterSubmitOpenTerms") };
-        openTerms.Click += (_, _) => Open(new Uri(site.BaseUrl, TermsPath).AbsoluteUri);
+        openTerms.Click += (_, _) =>
+        {
+            if (!TryOpen(new Uri(site.BaseUrl, TermsPath).AbsoluteUri)) status.Text = vm.Text("CdInfoMasterSubmitBrowserFailed");
+        };
         var terms = new StackPanel
         {
             Spacing = 6, IsVisible = !termsAccepted,
@@ -212,7 +216,7 @@ internal sealed class CdInfoMasterSubmitWindow : Window
     }
 
     private void UpdateSendState() =>
-        send.IsEnabled = waiting is null && agree.IsChecked == true && payload.CanSend && !resultPanel.IsVisible;
+        send.IsEnabled = waiting is null && !termsChanged && agree.IsChecked == true && payload.CanSend && !resultPanel.IsVisible;
 
     private async Task SubmitAsync()
     {
@@ -223,6 +227,7 @@ internal sealed class CdInfoMasterSubmitWindow : Window
         var key = saved is not null && saved.Payload == json ? saved.IdempotencyKey : Guid.NewGuid();
         var nonce = CdInfoMasterSubmission.NewNonce();
         waiting = new CancellationTokenSource(VerificationTimeout);
+        form.IsEnabled = false; // What was shown is what is sent: no edits while the browser check runs.
         pasted = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
         UpdateSendState();
         try
@@ -234,7 +239,9 @@ internal sealed class CdInfoMasterSubmitWindow : Window
                 Open(CdInfoMasterSubmission.VerifyUri(site.BaseUrl, nonce, toc, title, receiver.Port).AbsoluteUri);
                 status.Text = vm.Text("CdInfoMasterSubmitWaiting");
                 pastePanel.IsVisible = true;
-                var done = await Task.WhenAny(receiver.WaitAsync(waiting.Token), pasted.Task);
+                var received = receiver.WaitAsync(waiting.Token);
+                var done = await Task.WhenAny(received, pasted.Task);
+                if (done != received) LoopbackTicketReceiver.Observe(received);
                 ticket = await done;
             }
             pastePanel.IsVisible = false;
@@ -254,6 +261,7 @@ internal sealed class CdInfoMasterSubmitWindow : Window
         finally
         {
             pastePanel.IsVisible = false;
+            form.IsEnabled = true;
             waiting?.Dispose();
             waiting = null;
             UpdateSendState();
@@ -274,7 +282,10 @@ internal sealed class CdInfoMasterSubmitWindow : Window
                 vm.ShowStatusText(vm.FormatText("CdInfoMasterSubmitAcceptedStatus", result.SubmissionId));
                 break;
             case SubmissionOutcome.TermsOutdated:
+                // This version can only send the terms version it was built with, so sending again would fail the same way.
                 RememberTerms(null);
+                termsChanged = true;
+                agree.IsChecked = false;
                 status.Text = vm.Text("CdInfoMasterSubmitTermsOutdated");
                 break;
             case SubmissionOutcome.TicketRejected:
@@ -312,6 +323,12 @@ internal sealed class CdInfoMasterSubmitWindow : Window
     private static void Open(string target)
     {
         using var process = Process.Start(new ProcessStartInfo(target) { UseShellExecute = true });
+    }
+
+    private static bool TryOpen(string target)
+    {
+        try { Open(target); return true; }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException) { return false; }
     }
 }
 

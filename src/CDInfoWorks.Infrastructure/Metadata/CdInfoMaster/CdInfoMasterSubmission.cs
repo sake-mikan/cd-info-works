@@ -209,7 +209,7 @@ public static partial class CdInfoMasterSubmission
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         { return new(SubmissionOutcome.Failed, 0, Error: "timeout"); }
-        catch (HttpRequestException)
+        catch (Exception ex) when (ex is HttpRequestException or IOException)
         { return new(SubmissionOutcome.Failed, 0, Error: "network"); }
     }
 

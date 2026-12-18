@@ -90,9 +90,10 @@ public partial class MainWindow
         using var closing = new CancellationTokenSource();
         dialog.Closed += (_, _) => closing.Cancel();
 
+        var submitted = false;
         void UpdateButtons()
         {
-            var ready = !busy && prepared is not null && FreedbJapaneseSubmitter.IsValidEmail(email.Text?.Trim());
+            var ready = !busy && !submitted && prepared is not null && FreedbJapaneseSubmitter.IsValidEmail(email.Text?.Trim());
             test.IsEnabled = ready;
             send.IsEnabled = ready;
             category.IsEnabled = !busy;
@@ -164,6 +165,7 @@ public partial class MainWindow
                 else if (mode == FreedbSubmitMode.Test) status.Text = vm.FormatText("FreedbSubmitTestOk", result.Message);
                 else
                 {
+                    submitted = true; // One revision per dialog: sending again could repeat the same revision.
                     status.Text = vm.FormatText("FreedbSubmitOk", result.Message);
                     vm.ShowStatusText(vm.Text("FreedbSubmitDone"));
                 }
