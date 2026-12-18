@@ -31,6 +31,8 @@ internal sealed record DesktopSettings
     public DateTimeOffset? LastUpdateCheck { get; init; }
     /// <summary>Set by "Skip this version". The startup check then stays quiet until a newer release.</summary>
     public string? SkippedUpdateVersion { get; init; }
+    /// <summary>The address sent with freedb 日本語 submissions. Kept on this PC only.</summary>
+    public string? FreedbSubmitEmail { get; init; }
     public string AlbumTemplate { get; init; } = ExportNaming.DefaultFolder;
     public string TrackTemplate { get; init; } = ExportNaming.DefaultTrack;
     public bool UseFullWidthFileNameCharacters { get; init; }

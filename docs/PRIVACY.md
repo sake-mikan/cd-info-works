@@ -6,6 +6,7 @@ CD Info Worksは、曲情報の検索、照合、エンコーダーの取得に�
 | --- | --- |
 | MusicBrainz | MusicBrainz Disc ID、詳しい情報を取得する際のリリースID。ジャケット検索では入力したアルバム名とアーティスト名。User-Agentにはアプリ名・バージョンと開発元のお問い合わせURL `https://cdinfo-master.com/contact/` を含めます。 |
 | freedb 日本語 | freedb Disc ID、曲数、曲の開始位置、ディスク長、データ取得に必要な分類名。固定の識別情報（`anonymous`、`localhost`、アプリ名とバージョン）を使います。この接続はHTTPです。 |
+| freedb 日本語（送信） | 「メタデータ」→「freeDB日本語に送信」で「テスト送信」または「送信」を押したときだけ送ります。送る内容は、画面に表示したxmcd形式のテキスト（アルバム名、アーティスト、発売年、ジャンル、曲名、ディスク構成）、選んだ分類、freedb Disc ID、入力したメールアドレス、アプリ名とバージョンです。この接続はHTTPのため、メールアドレスも暗号化されません。送信前に同じ分類の登録内容を読み取ります。メールアドレスは `%LOCALAPPDATA%\CDInfoWorks\settings.json` に保存し、送信先以外には送りません。「送信」はサーバーの登録内容をすぐに上書きします。 |
 | CD Info Master | MusicBrainz Disc ID、順番どおりの曲長。検索に使える場合はJANと規格品番も送ります。 |
 | Cover Art Archive / Internet Archive | MusicBrainzのリリースIDで表ジャケットを取得します。 |
 | AccurateRip | ディスク構成から計算した検索用ID。トラックのCRCは端末内で照合します。補正値の自動取得では、ドライブ名を送らずに補正値一覧をダウンロードします（起動中に最大1回）。User-AgentにはMusicBrainzと同じく、アプリ名・バージョンと開発元のお問い合わせURLを含めます。 |
