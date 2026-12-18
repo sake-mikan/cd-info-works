@@ -12,7 +12,7 @@ CD Info Worksは、音楽CDの取り込み・再生、読み取り結果の照�
 
 ## ダウンロードと動作環境
 
-配布ファイルは `CDInfoWorks-1.1.0-win-x64.zip` です。同じページの `.zip.sha256` でZIPのSHA-256を照合できます。 [GitHub Releases](https://github.com/sake-mikan/cd-info-works/releases/latest)
+配布ファイルは `CDInfoWorks-1.2.0-win-x64.zip` です。同じページの `.zip.sha256` でZIPのSHA-256を照合できます。 [GitHub Releases](https://github.com/sake-mikan/cd-info-works/releases/latest)
 
 - Windows 11 x64。.NETランタイムは配布ZIPに同梱しています。
 - 音楽CDの取り込み・再生には光学ドライブが必要です。
@@ -59,6 +59,7 @@ Music Center for PCのタグを使って取り込んだあと、元の音声フ�
 
 - **取得元の比較**。MusicBrainz、freedb 日本語、CD Info Masterの検索と、Player 2.4・Music Center for PCのローカルデータの読み込みに対応します。CD Info MasterではTOC一致を優先し、JAN・規格品番や曲数・曲順・曲長でも探せます。
 - **項目ごとの選択と手入力**。曲名、アーティスト、作詞・作曲・編曲、ジャンル、発売情報、ソート用の読みを確認できます。「差分のみ」で値が異なる項目に絞り、同じ取得元を全曲に適用したり、多数決・優先順位の提案を使ったりできます。選択履歴はCDごとに保存できます。日本語設定では、対応するジャンル名を日本語で表示・保存します。
+- **曲情報の送信**。確認した曲情報を、MusicBrainz（入力済みの登録画面をブラウザーで開く）、freedb 日本語、CD Info Master（運営者の確認後に反映）に送れます。送る内容は送信前にすべて画面に表示します。
 - **ジャケット表示と埋め込み**。Cover Art Archiveの画像やMusic Center for PCの埋め込み画像をプレビューし、音楽ファイルへ埋め込めます。ブラウザーでの画像検索、JPEG／PNGの選択、ドラッグ＆ドロップ、クリップボードからの貼り付けにも対応します。
 
 ### 保存形式・ファイル名・進捗
@@ -81,7 +82,7 @@ AccurateRipのデータベースへの接続には、運営元の第三者アク
 
 ## データの扱い
 
-曲情報を検索すると、Disc IDや曲長など、取得元に応じた情報を送信します。MusicBrainzへの通信では、開発元のお問い合わせURLをUser-Agentに含めます。Player 2.4のデータやMusic Center for PCのタグとジャケットは、利用者がPCに保存したファイルから読み取ります。 [接続先・送信内容・ローカル保存の詳細](docs/PRIVACY.md)
+曲情報を検索すると、Disc IDや曲長など、取得元に応じた情報を送信します。MusicBrainzへの通信では、開発元のお問い合わせURLをUser-Agentに含めます。Player 2.4のデータやMusic Center for PCのタグとジャケットは、利用者がPCに保存したファイルから読み取ります。曲情報を送信する機能は、利用者が送信を選んだときだけ、画面に表示した内容を送ります。 [接続先・送信内容・ローカル保存の詳細](docs/PRIVACY.md)
 
 設定とCDごとの選択履歴は `%LOCALAPPDATA%\CDInfoWorks` に保存します。設定画面から設定を初期化でき、ユーザーデータフォルダに自動配置したFFmpegは確認のうえ削除できます。
 
@@ -122,7 +123,7 @@ macOSやLinuxへの対応を検討しています。
 
 ## English summary
 
-CD Info Works is a standalone audio CD ripper, player, and tag editor for Windows 11 x64, maintained by the CD Info Master Project. It supports independent Test & Copy, PCM SHA-256 checksums, and side-by-side metadata comparison. Sources include MusicBrainz, Japanese freedb, locally saved Player 2.4 data, and the optional CD Info Master service. You can also import tags and embedded artwork from files ripped with Music Center for PC.
+CD Info Works is a standalone audio CD ripper, player, and tag editor for Windows 11 x64, maintained by the CD Info Master Project. It supports independent Test & Copy, PCM SHA-256 checksums, and side-by-side metadata comparison. Sources include MusicBrainz, Japanese freedb, locally saved Player 2.4 data, and the optional CD Info Master service. You can also import tags and embedded artwork from files ripped with Music Center for PC. From version 1.2.0 you can contribute the metadata you reviewed back to MusicBrainz (through its release editor in your browser), Japanese freedb, and CD Info Master (reviewed by its operators before it is published); everything sent is shown first.
 
 It also supports AccurateRip v1/v2 database verification and automatic drive offset lookup, with permission from the AccurateRip operator.
 
