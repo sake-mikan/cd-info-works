@@ -565,6 +565,20 @@
     "UpdateStartFailed": "更新を開始できませんでした。リリースページからZIPをダウンロードして入れ替えてください。",
     "UpdateCompleted": "v{0} に更新しました。",
     "UpdateRolledBack": "更新を完了できなかったため、元のバージョンのまま起動しました。詳しくは {0} を確認してください。",
-    "UpdateCheckSetting": "起動時に新しいバージョンを確認する（1日1回まで、GitHubに接続します）"
+    "UpdateCheckSetting": "起動時に新しいバージョンを確認する（1日1回まで、GitHubに接続します）",
+    "MusicBrainzSubmitMenu": "MusicBrainz に登録…",
+    "MusicBrainzSubmitTitle": "MusicBrainz に登録",
+    "MusicBrainzSubmitIntro": "このCDの情報を MusicBrainz に登録する手続きを、ブラウザで開きます。アプリから直接は送信しません。MusicBrainz のアカウントでログインし、内容を確認してから、ご自身で送信してください。",
+    "MusicBrainzSubmitKnown": "このディスクIDは、すでに MusicBrainz に登録されています。別のリリース（再発盤など）に追加する場合や、内容を直す場合だけ進めてください。直す場合は MusicBrainz のサイトで編集します。",
+    "MusicBrainzSubmitSummary": "アルバム：{0}\nアーティスト：{1}\nトラック数：{2}（曲名の入力済み：{3}）\nディスクID：{4}",
+    "MusicBrainzSubmitHint": "「新しいリリースとして登録」：曲名などを入力した状態で、MusicBrainz の登録画面を開きます。\n「既存のリリースにディスクIDを追加」：MusicBrainz に同じアルバムがある場合に、このCDのディスクIDを結び付けます。同じCDを持つ人が検索で見つけやすくなります。",
+    "MusicBrainzSubmitNew": "新しいリリースとして登録",
+    "MusicBrainzSubmitAttach": "既存のリリースにディスクIDを追加",
+    "MusicBrainzSubmitUnsupported": "このディスクは MusicBrainz に登録できません。音楽トラックだけで、1曲目から始まるCDが対象です。",
+    "MusicBrainzSubmitOpened": "MusicBrainz をブラウザで開きました。内容を確認して送信してください。",
+    "MusicBrainzSubmitFailed": "ブラウザを開けませんでした。",
+    "MusicBrainzSeedPageMessage": "MusicBrainz の登録画面へ移動しています。移動しない場合は、下のボタンを押してください。",
+    "MusicBrainzSeedPageButton": "MusicBrainz で続ける",
+    "MusicBrainzSubmitPending": "候補どうしで値が異なり、まだ選んでいない項目が {0} 件あります。その項目は空欄のまま開きます。先にメイン画面で選ぶと、入力済みにできます。"
   }
 }

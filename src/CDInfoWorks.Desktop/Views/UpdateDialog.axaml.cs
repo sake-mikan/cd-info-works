@@ -119,7 +119,7 @@ internal sealed partial class UpdateDialog : Window
     }
 
     /// <summary>A short message with a Close button, for "up to date" and errors.</summary>
-    internal static async Task ShowMessageAsync(Window owner, MainWindowViewModel vm, string message)
+    internal static async Task ShowMessageAsync(Window owner, MainWindowViewModel vm, string message, string? title = null)
     {
         var close = new Button
         {
@@ -128,7 +128,7 @@ internal sealed partial class UpdateDialog : Window
         };
         var dialog = new Window
         {
-            Title = vm.Text("UpdateTitle"), Icon = owner.Icon, Width = 440, SizeToContent = SizeToContent.Height,
+            Title = title ?? vm.Text("UpdateTitle"), Icon = owner.Icon, Width = 440, SizeToContent = SizeToContent.Height,
             CanResize = false, ShowInTaskbar = false, WindowStartupLocation = WindowStartupLocation.CenterOwner,
             Content = new StackPanel
             {
