@@ -223,8 +223,8 @@ public static partial class CdInfoMasterSubmission
         409 => new(SubmissionOutcome.Conflict, status, Error: body?.Error),
         429 => new(SubmissionOutcome.RateLimited, status, Error: body?.Error, RetryAfter: retryAfter),
         503 => new(SubmissionOutcome.Unavailable, status, Error: body?.Error, RetryAfter: retryAfter),
-        >= 500 => new(SubmissionOutcome.Failed, status, Error: body?.Error, RetryAfter: retryAfter),
-        _ => new(SubmissionOutcome.Invalid, status, Error: body?.Error ?? "unexpected_response")
+        // Anything else (a site without the submission API, a proxy page, a 2xx without a receipt) was not taken.
+        _ => new(SubmissionOutcome.Failed, status, Error: body?.Error ?? "unexpected_response", RetryAfter: retryAfter)
     };
 
     internal sealed record Response(string? SubmissionId, string? Status, string? Error, string?[]? Fields, string? TermsVersion);

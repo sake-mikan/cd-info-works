@@ -136,7 +136,8 @@ public sealed class CdInfoMasterSubmissionTests
     [InlineData(409, """{"error":"idempotency_conflict"}""", SubmissionOutcome.Conflict)]
     [InlineData(429, """{"error":"disc_pending_limit"}""", SubmissionOutcome.RateLimited)]
     [InlineData(503, """{"error":"reception_stopped"}""", SubmissionOutcome.Unavailable)]
-    [InlineData(202, """{"submission_id":"not-an-id"}""", SubmissionOutcome.Invalid)]
+    [InlineData(202, """{"submission_id":"not-an-id"}""", SubmissionOutcome.Failed)]
+    [InlineData(404, "", SubmissionOutcome.Failed)]
     public async Task InterpretsServerAnswers(int status, string json, SubmissionOutcome expected)
     {
         using var http = new HttpClient(new Handler(_ =>
@@ -147,7 +148,7 @@ public sealed class CdInfoMasterSubmissionTests
         }));
         var result = await CdInfoMasterSubmission.SubmitAsync(http, new("https://cdinfo-master.com"), Ticket, Guid.NewGuid(), "{}", "1.2.0", default);
         Assert.Equal(expected, result.Outcome);
-        Assert.Equal(expected is SubmissionOutcome.RateLimited or SubmissionOutcome.Unavailable, result.KeepForRetry);
+        Assert.Equal(expected is SubmissionOutcome.RateLimited or SubmissionOutcome.Unavailable or SubmissionOutcome.Failed, result.KeepForRetry);
         if (expected == SubmissionOutcome.RateLimited) Assert.Equal(TimeSpan.FromSeconds(90), result.RetryAfter);
         if (expected == SubmissionOutcome.Invalid && status == 400) Assert.Equal(["toc.track_offsets"], result.Fields!);
         if (expected == SubmissionOutcome.TermsOutdated) Assert.Equal("2027-06-01", result.TermsVersion);
