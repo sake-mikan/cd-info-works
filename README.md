@@ -46,6 +46,33 @@ CD Info Worksは、音楽CDの取り込み・再生、読み取り結果の照�
 
 Music Center for PCのタグを使って取り込んだあと、元の音声ファイルをごみ箱へ移せる場合は確認画面を表示します。既定は「元ファイルを残す」です。「ごみ箱へ移す」を選んだときだけ、確認画面に表示されたファイルを移動します。
 
+### 曲情報を送る（MusicBrainz・freedb 日本語・CD Info Master）
+
+曲情報を選び終えたら、「メタデータ」メニューから各サービスへ送れます。候補どうしで値が異なる項目を先に選んでおくと、その項目も入力済みで送れます。送る内容は、送信前にすべて画面に表示します。送信先ごとの送信内容は [プライバシー情報](docs/PRIVACY.md) にあります。
+
+**MusicBrainz に登録**（MusicBrainzのアカウントが必要です）
+
+1. 「メタデータ」→「MusicBrainz に登録…」を選びます。
+2. 新しいアルバムとして登録する場合は「新しいリリースとして登録」を押します。曲名などを入力した登録画面が既定のブラウザーで開きます。MusicBrainzに同じアルバムがすでにある場合は、「既存のリリースにディスクIDを追加」を押すと、このCDのディスクIDをそのアルバムに結び付けられます。
+3. MusicBrainzにログインし、内容を確かめて送信します。MusicBrainzの編集は、ほかの利用者の確認を経て反映されます。アプリからMusicBrainzへ直接は送りません。
+
+**freedb 日本語に送信**（メールアドレスが必要です）
+
+1. 「メタデータ」→「freedb 日本語に送信…」を選びます。サーバーの登録内容を読み取り、送るテキスト（xmcd形式）と、上書きする版（Revision）を表示します。
+2. 分類（misc、soundtrackなど）とメールアドレスを入れます。メールアドレスはこのPCの設定にだけ保存します。
+3. 「テスト送信」を押すと、サーバーが受け付けられる内容かを確かめられます。登録内容は変わりません。
+4. 「送信」を押し、確認画面でOKを押すと送信します。サーバーにある同じ分類・同じディスクIDの登録内容がすぐに上書きされ、元に戻せません。この接続はHTTPで、メールアドレスは暗号化されずに送られます。
+
+**CD Info Master に投稿**
+
+1. 「メタデータ」→「CD Info Master に投稿…」を選びます。アルバム名と全曲の曲名が必要です。空の項目があると、どの項目かを表示して送信できなくします。
+2. 初回は投稿規約を確かめ、「投稿規約に同意する」にチェックを入れます。 [投稿規約](https://cdinfo-master.com/terms/submissions/)
+3. 「新しいCDとして投稿」か「訂正として投稿」を選びます。CD Info Masterに登録済みのCDでは、訂正が選ばれた状態で開きます。必要なら運営者へのコメント（訂正の理由や出典など）を書きます。
+4. 「ブラウザーで確認して送信」を押すと、既定のブラウザーで確認ページが開きます。表示に従ってロボットでないことを確かめると、アプリが自動で送信します。アプリに戻らない場合は、確認ページに表示されたチケットをアプリに貼り付けて「このチケットで送信」を押します。
+5. 受け付けられると受付番号を表示します。投稿は運営者が確認してから反映されます。確認前に取り消したい場合は、受付番号を添えて [お問い合わせフォーム](https://cdinfo-master.com/contact/) から依頼できます。
+
+受付の上限に達したときや、接続できなかったときは、投稿をこのPCに残します。同じCDで投稿画面を開き直すと、同じ投稿として送り直せます。
+
 ## 機能の詳細
 
 ### CDの読み取りと検証
@@ -123,7 +150,13 @@ macOSやLinuxへの対応を検討しています。
 
 ## English summary
 
-CD Info Works is a standalone audio CD ripper, player, and tag editor for Windows 11 x64, maintained by the CD Info Master Project. It supports independent Test & Copy, PCM SHA-256 checksums, and side-by-side metadata comparison. Sources include MusicBrainz, Japanese freedb, locally saved Player 2.4 data, and the optional CD Info Master service. You can also import tags and embedded artwork from files ripped with Music Center for PC. From version 1.2.0 you can contribute the metadata you reviewed back to MusicBrainz (through its release editor in your browser), Japanese freedb, and CD Info Master (reviewed by its operators before it is published); everything sent is shown first.
+CD Info Works is a standalone audio CD ripper, player, and tag editor for Windows 11 x64, maintained by the CD Info Master Project. It supports independent Test & Copy, PCM SHA-256 checksums, and side-by-side metadata comparison. Sources include MusicBrainz, Japanese freedb, locally saved Player 2.4 data, and the optional CD Info Master service. You can also import tags and embedded artwork from files ripped with Music Center for PC.
+
+From version 1.2.0 you can contribute the metadata you reviewed back, from the **Metadata** menu. Everything sent is shown first.
+
+- **Add to MusicBrainz…** opens the MusicBrainz release editor in your browser with the titles filled in, or attaches this CD's disc ID to an existing release. Sign in to MusicBrainz, review, and submit there.
+- **Submit to freedb Japanese…** shows the exact text to be sent. Choose a category and enter an email address. **Test submit** checks the text without changing anything; **Submit** overwrites the server's entry immediately. The connection is plain HTTP.
+- **Submit to CD Info Master…** needs the album title and every track title. Accept the [submission terms](https://cdinfo-master.com/terms/submissions/) once, choose a new entry or a correction, then pass the check in your browser; the app sends the submission and shows a receipt number. The operators review submissions before they are published.
 
 It also supports AccurateRip v1/v2 database verification and automatic drive offset lookup, with permission from the AccurateRip operator.
 
