@@ -128,6 +128,7 @@ public partial class App : Avalonia.Application
             var updater = new UpdateCoordinator(new AppUpdateClient(updates, ApplicationUserAgent.Create(appVersion), updateApi),
                 window, vm, () => desktop.Shutdown());
             window.CheckForUpdatesAsync = () => updater.CheckNowAsync(startup.Token);
+            window.FreedbSubmitter = new FreedbJapaneseSubmitter(http, appVersion);
             var playerTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
             (string? Path, DateTime LastWrite, long Length)[]? playerStamps = null;
             var playerPolling = false;

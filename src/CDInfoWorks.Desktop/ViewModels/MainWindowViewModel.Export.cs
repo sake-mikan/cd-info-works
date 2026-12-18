@@ -153,6 +153,8 @@ public sealed partial class MainWindowViewModel
         CheckForUpdates = settings.CheckForUpdates;
         LastUpdateCheck = settings.LastUpdateCheck;
         SkippedUpdateVersion = settings.SkippedUpdateVersion;
+        CdInfoMasterTermsAccepted = settings.CdInfoMasterTermsAccepted;
+        FreedbSubmitEmail = settings.FreedbSubmitEmail;
         if (encoderChanged) ShowEncoderSetupStatus(null);
         AlbumTemplate = settings.AlbumTemplate;
         TrackTemplate = settings.TrackTemplate;

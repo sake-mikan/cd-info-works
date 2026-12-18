@@ -509,6 +509,17 @@ public sealed partial class MainWindowViewModel
     private string? SelectedValue(MetadataField field) =>
         cells.GetValueOrDefault(new(field)) is { } cell ? cell.ManualValue ?? cell.AppliedChoice?.Value : null;
 
+    public string MusicBrainzSubmitLabel => Text("MusicBrainzSubmitMenu");
+    internal DiscToc? SubmissionToc => IsIdle && CDInfoWorks.Infrastructure.Metadata.MusicBrainz.MusicBrainzSubmission.CanSubmit(toc) ? toc : null;
+    internal bool MusicBrainzKnowsDisc => Candidates.Any(row => row.Candidate.Source.ProviderId == MetadataProviderIds.MusicBrainz &&
+        row.Candidate.MatchKind == MetadataMatchKind.ExactDiscId);
+
+    /// <summary>The values currently shown to the user: their own edits first, otherwise the applied choice.</summary>
+    internal IReadOnlyDictionary<FieldKey, string> SubmissionValues() => cells
+        .Select(pair => (pair.Key, Value: pair.Value.ManualValue ?? pair.Value.AppliedChoice?.Value))
+        .Where(pair => !string.IsNullOrWhiteSpace(pair.Value))
+        .ToDictionary(pair => pair.Key, pair => pair.Value!);
+
     private static string FormatDuration(string value, bool precise = false)
     {
         if (!long.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var ms)) return "—";

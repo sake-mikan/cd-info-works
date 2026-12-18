@@ -52,6 +52,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     internal bool CheckForUpdates { get; set; } = true;
     internal DateTimeOffset? LastUpdateCheck { get; set; }
     internal string? SkippedUpdateVersion { get; set; }
+    internal string? CdInfoMasterTermsAccepted { get; set; }
     internal FfmpegSetup? EncoderSetup { get; set; }
     internal Func<DriveId, DiscToc?, CancellationToken, Task>? EjectMediaAsync { get; set; }
     internal Action<CdDrive>? PlayerDriveChangeNotice { get; set; }
