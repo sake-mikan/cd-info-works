@@ -173,6 +173,12 @@ public partial class MainWindow
             catch (Exception ex) when (IsNetworkFailure(ex))
             {
                 status.Text = vm.FormatText("FreedbSubmitFailed", ex.Message);
+                if (mode == FreedbSubmitMode.Submit)
+                {
+                    // The server may have taken it anyway; sending again could repeat the revision.
+                    submitted = true;
+                    status.Text += "\n" + vm.Text("FreedbSubmitUncertain");
+                }
             }
             finally
             {

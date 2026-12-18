@@ -333,6 +333,7 @@ public sealed partial class SettingsViewModel : ObservableObject
             SkipFfmpegStartupPrompt = main.SkipFfmpegStartupPrompt,
             CheckForUpdates = CheckForUpdates, LastUpdateCheck = main.LastUpdateCheck, SkippedUpdateVersion = main.SkippedUpdateVersion,
             CdInfoMasterTermsAccepted = main.CdInfoMasterTermsAccepted,
+            CdInfoMasterTermsRequired = main.CdInfoMasterTermsRequired,
             FreedbSubmitEmail = main.FreedbSubmitEmail,
             AlbumTemplate = AlbumTemplate, TrackTemplate = TrackTemplate,
             UseFullWidthFileNameCharacters = UseFullWidthFileNameCharacters,

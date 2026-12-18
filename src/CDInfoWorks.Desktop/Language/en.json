@@ -589,6 +589,7 @@
     "FreedbSubmitDone": "Submitted to freedb Japanese.",
     "FreedbSubmitRejected": "The server did not accept it: {0}",
     "FreedbSubmitFailed": "Could not submit: {0}",
+    "FreedbSubmitUncertain": "Could not confirm whether the server took the submission. Sending is disabled in this window to avoid sending twice. Reopen it later and check the entry's revision.",
     "FreedbSubmitUnsupported": "This disc cannot be submitted to freedb Japanese. Only audio CDs that start at track 1 are supported.",
     "MusicBrainzSubmitMenu": "Add to MusicBrainz…",
     "MusicBrainzSubmitTitle": "Add to MusicBrainz",

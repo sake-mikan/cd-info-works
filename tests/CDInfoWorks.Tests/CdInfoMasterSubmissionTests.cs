@@ -202,11 +202,19 @@ public sealed class CdInfoMasterSubmissionTests
         var waiting = receiver.WaitAsync(timeout.Token);
         using var idle = new TcpClient();
         await idle.ConnectAsync(IPAddress.Loopback, receiver.Port); // Sends nothing, like a browser preconnect.
-        var started = System.Diagnostics.Stopwatch.StartNew();
-        Assert.StartsWith("HTTP/1.1 200", await GetAsync(receiver.Port, $"/callback?ticket={Ticket}&nonce={nonce}"));
-        Assert.Equal(Ticket, await waiting);
-        Assert.True(started.Elapsed < TimeSpan.FromSeconds(3), started.Elapsed.ToString());
+        // The idle connection stays open for the receiver's whole 5-second read timeout, so the callback must not wait behind it.
+        var callback = GetAsync(receiver.Port, $"/callback?ticket={Ticket}&nonce={nonce}");
+        Assert.Equal(Ticket, await waiting.WaitAsync(TimeSpan.FromSeconds(4)));
+        Assert.StartsWith("HTTP/1.1 200", await callback);
     }
+
+    [Theory]
+    [InlineData(null, false)]
+    [InlineData("2027-01-01", false)]
+    [InlineData("2026-06-01", false)]
+    [InlineData("2027-06-01", true)]
+    [InlineData("garbage", false)]
+    public void RecognisesNewerTerms(string? required, bool newer) => Assert.Equal(newer, CdInfoMasterSubmission.IsNewerTerms(required));
 
     [Fact]
     public async Task LoopbackReceiverStopsWhenCancelled()

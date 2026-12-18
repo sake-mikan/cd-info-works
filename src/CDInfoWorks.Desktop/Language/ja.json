@@ -589,6 +589,7 @@
     "FreedbSubmitDone": "freedb 日本語に送信しました。",
     "FreedbSubmitRejected": "サーバーが受け付けませんでした：{0}",
     "FreedbSubmitFailed": "送信できませんでした：{0}",
+    "FreedbSubmitUncertain": "サーバーが受け付けたかどうか確かめられませんでした。二重に送らないよう、この画面からは送信できなくしました。しばらくしてから開き直し、登録内容（Revision）を確認してください。",
     "FreedbSubmitUnsupported": "このディスクは freedb 日本語に送信できません。音楽トラックだけで、1曲目から始まるCDが対象です。",
     "MusicBrainzSubmitMenu": "MusicBrainz に登録…",
     "MusicBrainzSubmitTitle": "MusicBrainz に登録",

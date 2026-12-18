@@ -172,6 +172,11 @@ public static partial class CdInfoMasterSubmission
         return new Uri(baseUrl, "/submit/verify?" + string.Join("&", query));
     }
 
+    /// <summary>True when the site asked for a terms version later than the one this build sends (versions are ISO dates).</summary>
+    public static bool IsNewerTerms(string? required) =>
+        required is { Length: 10 } && DateOnly.TryParseExact(required, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _) &&
+        string.CompareOrdinal(required, TermsVersion) > 0;
+
     public static bool ValidTicket(string? ticket) => ticket is not null && TicketPattern().IsMatch(ticket);
 
     public static async Task<SubmissionResult> SubmitAsync(HttpClient http, Uri baseUrl, string ticket, Guid idempotencyKey,

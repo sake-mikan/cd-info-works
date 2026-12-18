@@ -65,6 +65,8 @@ internal sealed class CdInfoMasterSubmitWindow : Window
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
 
         var termsAccepted = vm.CdInfoMasterTermsAccepted == CdInfoMasterSubmission.TermsVersion;
+        // The site asked for newer terms than this build knows: say so up front instead of after another browser check.
+        termsChanged = CdInfoMasterSubmission.IsNewerTerms(vm.CdInfoMasterTermsRequired);
         agree.Content = vm.Text("CdInfoMasterSubmitAgree");
         agree.IsChecked = termsAccepted;
         var openTerms = new Button { Content = vm.Text("CdInfoMasterSubmitOpenTerms") };
@@ -164,6 +166,11 @@ internal sealed class CdInfoMasterSubmitWindow : Window
                 }
             }
         };
+        if (termsChanged)
+        {
+            terms.IsVisible = false;
+            status.Text = vm.Text("CdInfoMasterSubmitTermsOutdated");
+        }
         Closed += (_, _) => waiting?.Cancel();
         Rebuild();
     }
@@ -283,7 +290,7 @@ internal sealed class CdInfoMasterSubmitWindow : Window
                 break;
             case SubmissionOutcome.TermsOutdated:
                 // This version can only send the terms version it was built with, so sending again would fail the same way.
-                RememberTerms(null);
+                RememberTerms(null, result.TermsVersion);
                 termsChanged = true;
                 agree.IsChecked = false;
                 status.Text = vm.Text("CdInfoMasterSubmitTermsOutdated");
@@ -313,10 +320,11 @@ internal sealed class CdInfoMasterSubmitWindow : Window
         }
     }
 
-    private void RememberTerms(string? version)
+    private void RememberTerms(string? version, string? required = null)
     {
         vm.CdInfoMasterTermsAccepted = version;
-        try { settingsStore.Save(settingsStore.Load() with { CdInfoMasterTermsAccepted = version }); }
+        vm.CdInfoMasterTermsRequired = required;
+        try { settingsStore.Save(settingsStore.Load() with { CdInfoMasterTermsAccepted = version, CdInfoMasterTermsRequired = required }); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException) { }
     }
 

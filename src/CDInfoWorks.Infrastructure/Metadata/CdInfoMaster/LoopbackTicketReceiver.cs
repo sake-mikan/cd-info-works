@@ -12,6 +12,8 @@ namespace CDInfoWorks.Infrastructure.Metadata.CdInfoMaster;
 public sealed class LoopbackTicketReceiver : IDisposable
 {
     private const int MaximumRequestBytes = 8 * 1024;
+    private const int MaximumConnections = 8;
+    private readonly SemaphoreSlim connections = new(MaximumConnections);
     private readonly TcpListener listener;
     private readonly byte[] nonce;
     private readonly string successPage;
@@ -38,15 +40,26 @@ public sealed class LoopbackTicketReceiver : IDisposable
             var accept = listener.AcceptTcpClientAsync(cancellationToken).AsTask();
             if (await Task.WhenAny(accept, found.Task).ConfigureAwait(false) == found.Task)
             {
-                Observe(accept);
+                // A connection accepted at the same moment is closed rather than left open.
+                _ = accept.ContinueWith(static t => { if (t.IsCompletedSuccessfully) t.Result.Dispose(); else _ = t.Exception; },
+                    CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
                 return await found.Task.ConfigureAwait(false);
             }
             TcpClient client;
             try { client = await accept.ConfigureAwait(false); }
+            catch (SocketException) when (!cancellationToken.IsCancellationRequested)
+            {
+                continue; // One connection reset before it was accepted; keep waiting for the callback.
+            }
             catch (Exception ex) when (ex is SocketException or ObjectDisposedException or InvalidOperationException or OperationCanceledException)
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 throw;
+            }
+            if (!connections.Wait(0))
+            {
+                client.Dispose(); // Too many at once: drop the extra connection.
+                continue;
             }
             _ = ServeAsync(client, found, cancellationToken);
         }
@@ -61,6 +74,7 @@ public sealed class LoopbackTicketReceiver : IDisposable
                 if (await HandleAsync(client, cancellationToken).ConfigureAwait(false) is { } ticket) found.TrySetResult(ticket);
             }
             catch (Exception ex) when (ex is ObjectDisposedException or InvalidOperationException or OperationCanceledException) { }
+            finally { connections.Release(); }
         }
     }
 

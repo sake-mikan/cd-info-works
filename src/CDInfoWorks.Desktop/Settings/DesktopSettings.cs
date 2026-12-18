@@ -33,6 +33,8 @@ internal sealed record DesktopSettings
     public string? SkippedUpdateVersion { get; init; }
     /// <summary>The CD Info Master submission terms version the user agreed to.</summary>
     public string? CdInfoMasterTermsAccepted { get; init; }
+    /// <summary>A newer terms version CD Info Master asked for; this build cannot submit under it.</summary>
+    public string? CdInfoMasterTermsRequired { get; init; }
     /// <summary>The address sent with freedb 日本語 submissions. Kept on this PC only.</summary>
     public string? FreedbSubmitEmail { get; init; }
     public string AlbumTemplate { get; init; } = ExportNaming.DefaultFolder;
