@@ -4,6 +4,7 @@
     <Project Path="src/CDInfoWorks.Application/CDInfoWorks.Application.csproj" />
     <Project Path="src/CDInfoWorks.Infrastructure/CDInfoWorks.Infrastructure.csproj" />
     <Project Path="src/CDInfoWorks.Platform.Windows/CDInfoWorks.Platform.Windows.csproj" />
+    <Project Path="src/CDInfoWorks.Platform.Linux/CDInfoWorks.Platform.Linux.csproj" />
     <Project Path="src/CDInfoWorks.Desktop/CDInfoWorks.Desktop.csproj" />
   </Folder>
   <Folder Name="/tests/"><Project Path="tests/CDInfoWorks.Tests/CDInfoWorks.Tests.csproj" /></Folder>

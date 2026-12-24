@@ -175,4 +175,50 @@ public sealed class DesktopTests
         }
         finally { directory.Delete(recursive: true); }
     }
+
+    public static TheoryData<string, string> SystemCultures => new()
+    {
+        { "de-AT", "de" }, { "es-MX", "es" }, { "fr-CA", "fr" }, { "it-IT", "it" }, { "nl-BE", "nl" },
+        { "pl-PL", "pl" }, { "pt-BR", "pt" }, { "pt-PT", "pt" }, { "ru-RU", "ru" }, { "tr-TR", "tr" },
+        { "ko-KR", "ko" }, { "zh-CN", "zh-Hans" }, { "zh-SG", "zh-Hans" }, { "zh", "zh-Hans" },
+        { "zh-TW", "zh-Hant" }, { "zh-HK", "zh-Hant" }, { "ja-JP", "ja" }, { "en-GB", "en" },
+        { "sv-SE", "en" }, { "ar-SA", "en" }, { "", "en" }
+    };
+
+    [Theory]
+    [MemberData(nameof(SystemCultures))]
+    public void SystemLanguageSelectsTheShippedTranslationOrEnglish(string system, string expected)
+    {
+        var languages = LanguageCatalog.Load(Path.Combine(AppContext.BaseDirectory, "Language"));
+        Assert.Equal(expected, languages.ResolveCulture(null, CultureInfo.GetCultureInfo(system)).Name);
+    }
+
+    [Fact]
+    public void ShippedTranslationsUseOnlyKnownKeysAndKeepEveryFormatItem()
+    {
+        var directory = Path.Combine(AppContext.BaseDirectory, "Language");
+        var english = ReadStrings(Path.Combine(directory, "en.json"));
+        var codes = Directory.GetFiles(directory, "*.json").Select(Path.GetFileNameWithoutExtension).Order().ToArray();
+        Assert.Equal(new[] { "de", "en", "es", "fr", "it", "ja", "ko", "nl", "pl", "pt", "ru", "tr", "zh-Hans", "zh-Hant" }, codes);
+        var languages = LanguageCatalog.Load(directory);
+        Assert.Equal(codes.Length, languages.Languages.Count);
+        foreach (var code in codes)
+        {
+            var strings = ReadStrings(Path.Combine(directory, code + ".json"));
+            Assert.Empty(strings.Keys.Except(english.Keys));
+            Assert.True(strings.Count >= english.Count - 5, $"{code} translates only {strings.Count} of {english.Count} strings.");
+            if (code is "ja" or "en") continue; // built in: each is the source text for its own language
+            foreach (var (key, text) in strings)
+                Assert.True(FormatItems(english[key]).SetEquals(FormatItems(text)), $"{code}.{key} changes its format items.");
+        }
+
+        static Dictionary<string, string> ReadStrings(string path)
+        {
+            using var document = System.Text.Json.JsonDocument.Parse(File.ReadAllText(path));
+            return document.RootElement.GetProperty("strings").EnumerateObject().ToDictionary(item => item.Name, item => item.Value.GetString()!);
+        }
+
+        static HashSet<string> FormatItems(string text) =>
+            System.Text.RegularExpressions.Regex.Matches(text, @"\{[0-9][^{}]*\}").Select(match => match.Value).ToHashSet();
+    }
 }

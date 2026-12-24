@@ -329,10 +329,11 @@
           "Avalonia": "[12.1.6, )",
           "Avalonia.Desktop": "[12.1.6, )",
           "Avalonia.Themes.Fluent": "[12.1.6, )",
-          "CommunityToolkit.Mvvm": "[8.4.2, )",
           "CDInfoWorks.Application": "[1.0.0, )",
           "CDInfoWorks.Infrastructure": "[1.0.0, )",
-          "CDInfoWorks.Platform.Windows": "[1.0.0, )"
+          "CDInfoWorks.Platform.Linux": "[1.0.0, )",
+          "CDInfoWorks.Platform.Windows": "[1.0.0, )",
+          "CommunityToolkit.Mvvm": "[8.4.2, )"
         }
       },
       "cdinfoworks.domain": {
@@ -343,6 +344,13 @@
         "dependencies": {
           "CDInfoWorks.Application": "[1.0.0, )",
           "TagLibSharp": "[2.3.0, )"
+        }
+      },
+      "cdinfoworks.platform.linux": {
+        "type": "Project",
+        "dependencies": {
+          "CDInfoWorks.Application": "[1.0.0, )",
+          "CDInfoWorks.Platform.Windows": "[1.0.0, )"
         }
       },
       "cdinfoworks.platform.windows": {

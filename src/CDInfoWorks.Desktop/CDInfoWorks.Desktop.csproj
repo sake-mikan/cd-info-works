@@ -3,6 +3,7 @@
     <OutputType>WinExe</OutputType>
     <Product>CD Info Works</Product>
     <Company>CD Info Master Project</Company>
+    <Copyright>Copyright (c) 2026 CD Info Master Project</Copyright>
     <Version>1.2.0</Version>
     <InformationalVersion Condition="'$(EnableAccurateRip)' != 'true'">$(Version)-local-verification</InformationalVersion>
     <AssemblyTitle>CD Info Works</AssemblyTitle>
@@ -22,6 +23,7 @@
     <ProjectReference Include="../CDInfoWorks.Application/CDInfoWorks.Application.csproj" />
     <ProjectReference Include="../CDInfoWorks.Infrastructure/CDInfoWorks.Infrastructure.csproj" />
     <ProjectReference Include="../CDInfoWorks.Platform.Windows/CDInfoWorks.Platform.Windows.csproj" />
+    <ProjectReference Include="../CDInfoWorks.Platform.Linux/CDInfoWorks.Platform.Linux.csproj" />
     <PackageReference Include="Avalonia" Version="12.1.6" />
     <PackageReference Include="Avalonia.Desktop" Version="12.1.6" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.6" />

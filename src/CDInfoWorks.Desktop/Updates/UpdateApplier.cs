@@ -46,6 +46,22 @@ internal static class UpdateApplier
         return installed ? 0 : 1;
     }
 
+    /// <summary>The setup installed this copy (its uninstaller sits beside the app), so updates go through the next setup.</summary>
+    internal static bool InstalledBySetup => OperatingSystem.IsWindows() && File.Exists(Path.Combine(AppContext.BaseDirectory, "unins000.exe"));
+
+    /// <summary>
+    /// Runs the downloaded setup without its wizard. It waits for this app to close, keeps the install folder and
+    /// settings, and starts the new version with <see cref="UpdatedArgument"/>.
+    /// </summary>
+    internal static void StartSetup(string setup)
+    {
+        var start = new ProcessStartInfo(setup) { UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(setup)! };
+        foreach (var argument in new[] { "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/UPDATE=1", "/LOG=" + Path.Combine(WorkDirectory, "setup.log") })
+            start.ArgumentList.Add(argument);
+        Log("running " + Path.GetFileName(setup));
+        using var process = Process.Start(start) ?? throw new IOException("The setup did not start.");
+    }
+
     /// <summary>Starts the extracted new version, which updates <paramref name="target"/> after this process exits.</summary>
     internal static void StartUpdater(string package, string target)
     {

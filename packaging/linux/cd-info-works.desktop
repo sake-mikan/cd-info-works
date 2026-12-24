@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=CD Info Works
+Comment=Rip audio CDs and compare track information from several sources
+Comment[ja]=音楽CDを取り込み、複数の取得元の曲情報を比べて確定します
+Exec=cd-info-works
+Icon=cd-info-works
+Terminal=false
+Categories=AudioVideo;Audio;
+Keywords=CD;rip;ripper;FLAC;MusicBrainz;

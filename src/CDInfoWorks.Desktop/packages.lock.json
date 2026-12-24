@@ -246,6 +246,13 @@
           "TagLibSharp": "[2.3.0, )"
         }
       },
+      "cdinfoworks.platform.linux": {
+        "type": "Project",
+        "dependencies": {
+          "CDInfoWorks.Application": "[1.0.0, )",
+          "CDInfoWorks.Platform.Windows": "[1.0.0, )"
+        }
+      },
       "cdinfoworks.platform.windows": {
         "type": "Project",
         "dependencies": {

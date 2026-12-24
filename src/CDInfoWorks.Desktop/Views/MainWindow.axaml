@@ -410,6 +410,8 @@
                         ToolTip.Tip="{Binding DifferencesHint}" />
               <Button Name="ConfirmMajorityButton" Classes="studio" Content="{Binding ConfirmMajorityLabel}" Command="{Binding ConfirmMajorityCommand}"
                       IsVisible="{Binding ShowConfirmMajority}" ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding ConfirmMajorityTip}" />
+              <Button Name="FillByListOrderButton" Classes="studio" Content="{Binding FillByListOrderLabel}" Command="{Binding FillByListOrderCommand}"
+                      IsVisible="{Binding ShowFillByListOrder}" ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding FillByListOrderTip}" />
               <Button Name="ReviewButton" Classes="studio" Content="{Binding NextReviewLabel}" IsEnabled="{Binding HasReviewItems}" Click="NextMetadataReview">
                   <Button.Flyout><views:MetadataEditorFlyout>
                     <StackPanel Spacing="6">

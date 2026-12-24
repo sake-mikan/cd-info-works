@@ -40,7 +40,9 @@ internal sealed partial class UpdateDialog : Window
         Notes.Text = string.IsNullOrWhiteSpace(release.Notes) ? vm.Text("UpdateNoNotes") : release.Notes.Trim();
         PageLink.Content = vm.Text("UpdatePageLink");
         PageLink.NavigateUri = release.Page;
-        Hint.Text = vm.Text(!release.CanInstall ? "UpdateNoPackageHint" : installInPlace ? "UpdateInPlaceHint" : "UpdateManualHint");
+        var setup = release.Package?.Name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) == true;
+        Hint.Text = vm.Text(!release.CanInstall ? "UpdateNoPackageHint" : !installInPlace ? "UpdateManualHint" :
+            setup ? "UpdateSetupHint" : "UpdateInPlaceHint");
         Skip.Content = vm.Text("UpdateSkip");
         Skip.IsVisible = startup;
         Dismiss.Content = vm.Text("UpdateLater");

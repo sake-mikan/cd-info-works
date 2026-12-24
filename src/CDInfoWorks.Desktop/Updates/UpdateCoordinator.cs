@@ -85,7 +85,9 @@ internal sealed class UpdateCoordinator(AppUpdateClient client, MainWindow windo
     {
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
         deadline.CancelAfter(CheckTimeout);
-        return await client.GetLatestAsync(LocalVerification, deadline.Token);
+        var release = await client.GetLatestAsync(LocalVerification, deadline.Token, UpdateApplier.InstalledBySetup);
+        // Only Windows packages are published so far: elsewhere the dialog offers the release page instead.
+        return OperatingSystem.IsWindows() || release is null ? release : release with { Package = null, Checksum = null };
     }
 
     private async Task OfferAsync(LatestRelease release, bool startup, CancellationToken token)
@@ -112,7 +114,11 @@ internal sealed class UpdateCoordinator(AppUpdateClient client, MainWindow windo
             await UpdateDialog.ShowMessageAsync(window, vm, vm.Text("UpdateBusy"));
             return;
         }
-        try { UpdateApplier.StartUpdater(download.PackageDirectory, target); }
+        try
+        {
+            if (download.IsSetup) UpdateApplier.StartSetup(download.ArchivePath);
+            else UpdateApplier.StartUpdater(download.PackageDirectory, target);
+        }
         catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or IOException or InvalidOperationException)
         {
             await UpdateDialog.ShowMessageAsync(window, vm, vm.Text("UpdateStartFailed"));

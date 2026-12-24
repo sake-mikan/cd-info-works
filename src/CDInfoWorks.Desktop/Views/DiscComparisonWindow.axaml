@@ -40,6 +40,8 @@
       <CheckBox Content="{Binding DifferencesLabel}" IsChecked="{Binding OnlyDifferences}" Margin="0,0,8,0" />
       <Button Classes="studio" Content="{Binding ConfirmMajorityLabel}" Command="{Binding ConfirmMajorityCommand}" Margin="0,0,8,0"
               IsVisible="{Binding ShowConfirmMajority}" ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding ConfirmMajorityTip}" />
+      <Button Classes="studio" Content="{Binding FillByListOrderLabel}" Command="{Binding FillByListOrderCommand}" Margin="0,0,8,0"
+              IsVisible="{Binding ShowFillByListOrder}" ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding FillByListOrderTip}" />
       <Button Classes="text" Content="{Binding RememberChoicesLabel}" Command="{Binding RememberChoicesCommand}"
               IsEnabled="{Binding CanRememberChoices}" Margin="0,0,8,0" />
       <TextBlock Text="{Binding MetadataReviewSummary}" VerticalAlignment="Center" />

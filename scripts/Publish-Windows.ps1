@@ -3,7 +3,9 @@ param(
     [Parameter(Mandatory)] [string] $TagLibSourceZip,
     [string] $RuntimeVersion = '10.0.15',
     [string] $OutputDirectory,
-    [switch] $IncludeAccurateRip
+    [switch] $IncludeAccurateRip,
+    # Only for testing the updater: build the package as another version than the project's.
+    [string] $PackageVersion
 )
 
 $ErrorActionPreference = 'Stop'
@@ -11,6 +13,12 @@ $repo = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
 $desktopProject = 'src/CDInfoWorks.Desktop/CDInfoWorks.Desktop.csproj'
 [xml] $desktop = Get-Content -LiteralPath (Join-Path $repo $desktopProject) -Raw
 $version = $desktop.SelectSingleNode('/Project/PropertyGroup/Version').InnerText
+$versionProperty = @()
+if ($PackageVersion) {
+    if ($PackageVersion -notmatch '^\d+\.\d+\.\d+$') { throw 'Use a version such as 1.3.0.' }
+    $version = $PackageVersion
+    $versionProperty = @("-p:Version=$PackageVersion")
+}
 $archiveSource = Get-Item -LiteralPath $TagLibSourceZip
 if ($archiveSource.PSIsContainer) { throw 'Specify the corresponding TagLibSharp source ZIP.' }
 
@@ -50,7 +58,7 @@ $accurateRip = $IncludeAccurateRip.IsPresent.ToString().ToLowerInvariant()
 Push-Location -LiteralPath $source
 try {
     & $dotnet publish $desktopProject -c Release -r win-x64 --self-contained false -o $published `
-        -p:AppHostRelativeDotNet=runtime -p:DebugType=None -p:DebugSymbols=false "-p:EnableAccurateRip=$accurateRip"
+        -p:AppHostRelativeDotNet=runtime -p:DebugType=None -p:DebugSymbols=false "-p:EnableAccurateRip=$accurateRip" @versionProperty
     if ($LASTEXITCODE -ne 0) { throw 'Publishing failed.' }
 }
 finally { Pop-Location }

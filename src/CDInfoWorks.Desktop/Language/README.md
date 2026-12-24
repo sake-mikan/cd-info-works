@@ -1,5 +1,11 @@
 # CD Info Works の翻訳 / Translating CD Info Works
 
+同梱の言語: 日本語 (`ja`)、English (`en`)、Deutsch (`de`)、Español (`es`)、Français (`fr`)、Italiano (`it`)、Nederlands (`nl`)、Polski (`pl`)、Português (Brasil) (`pt`)、Русский (`ru`)、Türkçe (`tr`)、한국어 (`ko`)、简体中文 (`zh-Hans`)、繁體中文 (`zh-Hant`)。
+
+言語を設定していない場合は、OSの表示言語に合うファイルを選びます。`zh-TW` のように地域付きの場合は `zh-Hant`、`pt-PT` は `pt` のように親の言語をたどり、見つからなければ英語を使います。
+
+Included languages are listed above. When no language is set, CD Info Works uses the file that matches the system display language, following parent cultures (for example `zh-TW` → `zh-Hant`, `pt-PT` → `pt`), and English if none matches.
+
 アプリと同じフォルダーにある `Language` に、言語別のUTF-8 JSONファイルを置きます。ファイル名には言語コードを使います。たとえばフランス語は `fr.json`、カナダのフランス語は `fr-CA.json` です。
 
 1. `en.json` をコピーし、新しい言語のファイル名にします。

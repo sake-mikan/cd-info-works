@@ -12,7 +12,12 @@ CD Info Worksは、音楽CDの取り込み・再生、読み取り結果の照�
 
 ## ダウンロードと動作環境
 
-配布ファイルは `CDInfoWorks-1.2.0-win-x64.zip` です。同じページの `.zip.sha256` でZIPのSHA-256を照合できます。 [GitHub Releases](https://github.com/sake-mikan/cd-info-works/releases/latest)
+配布ファイルは2種類あります。どちらも中身は同じです。 [GitHub Releases](https://github.com/sake-mikan/cd-info-works/releases/latest)
+
+- **インストーラー** `CDInfoWorks-<バージョン>-win-x64-setup.exe`：ウィザードでインストール先と初期設定（表示言語、保存先、曲情報の自動検索、更新の確認）を選べます。スタートメニューに登録され、「設定」→「アプリ」→「インストールされているアプリ」からアンインストールできます。管理者権限は不要で、既定では `%LOCALAPPDATA%\Programs\CD Info Works` にインストールします。アンインストール時に、設定やダウンロードしたFFmpegも消すかを選べます（取り込んだ曲は消えません）。
+- **ZIP** `CDInfoWorks-<バージョン>-win-x64.zip`：好きな場所に展開して使います。インストールは不要です。
+
+同じページの `.sha256` でSHA-256を照合できます。インストーラーにはコード署名がないため、初回は Microsoft Defender SmartScreen の確認が出ることがあります（「詳細情報」→「実行」）。
 
 - Windows 11 x64。.NETランタイムは配布ZIPに同梱しています。
 - 音楽CDの取り込み・再生には光学ドライブが必要です。
@@ -36,6 +41,8 @@ CD Info Worksは、音楽CDの取り込み・再生、読み取り結果の照�
 ### 新しいバージョンへの更新
 
 起動時に、GitHubで新しいバージョンが公開されていないか確認します（1日1回まで）。見つかった場合は、変更内容とダウンロードサイズを表示します。「更新して再起動」を押すと、配布ZIPをダウンロードしてSHA-256を照合し、アプリを終了して新しいバージョンに置き換えてから再起動します。設定、自動取得したFFmpeg、追加した言語ファイルはそのまま残ります。置き換えに失敗した場合は元のファイルに戻し、元のバージョンで起動します。「後で」を選ぶと次回以降の起動時にまた確認し、「このバージョンをスキップ」を選ぶとさらに新しいバージョンが出るまで表示しません。
+
+インストーラーで入れた場合は、新しいバージョンのインストーラーをダウンロードしてSHA-256を照合し、画面を出さずに実行してから再起動します。インストール先と設定はそのまま引き継ぎます。
 
 「ヘルプ」→「更新を確認」でいつでも確認できます。起動時の確認は「設定」→「一般」でオフにできます。Program Filesなど書き込めない場所に置いている場合は、検証済みのZIPを「ダウンロード」フォルダに保存して表示するので、展開して入れ替えてください。自動更新は1.1.0から使えます。1.0.0をお使いの場合は、一度だけ手動で入れ替えてください。
 
@@ -85,7 +92,7 @@ Music Center for PCのタグを使って取り込んだあと、元の音声フ�
 ### 曲情報とジャケット
 
 - **取得元の比較**。MusicBrainz、freedb 日本語、CD Info Masterの検索と、Player 2.4・Music Center for PCのローカルデータの読み込みに対応します。CD Info MasterではTOC一致を優先し、JAN・規格品番や曲数・曲順・曲長でも探せます。
-- **項目ごとの選択と手入力**。曲名、アーティスト、作詞・作曲・編曲、ジャンル、発売情報、ソート用の読みを確認できます。「差分のみ」で値が異なる項目に絞り、同じ取得元を全曲に適用したり、多数決・優先順位の提案を使ったりできます。選択履歴はCDごとに保存できます。日本語設定では、対応するジャンル名を日本語で表示・保存します。
+- **項目ごとの選択と手入力**。曲名、アーティスト、作詞・作曲・編曲、ジャンル、発売情報、ソート用の読みを確認できます。「差分のみ」で値が異なる項目に絞り、同じ取得元を全曲に適用したり、多数決・優先順位の提案を使ったりできます。「候補リストの順で一括確定」は、まだ選んでいない項目を候補リストの上にある取得元から順に埋めます（例：Music Center のタグにない作曲者を MusicBrainz から、それにもない項目を CD Info Master から）。選択履歴はCDごとに保存できます。日本語設定では、対応するジャンル名を日本語で表示・保存します。
 - **曲情報の送信**。確認した曲情報を、MusicBrainz（入力済みの登録画面をブラウザーで開く）、freedb 日本語、CD Info Master（運営者の確認後に反映）に送れます。送る内容は送信前にすべて画面に表示します。
 - **ジャケット表示と埋め込み**。Cover Art Archiveの画像やMusic Center for PCの埋め込み画像をプレビューし、音楽ファイルへ埋め込めます。ブラウザーでの画像検索、JPEG／PNGの選択、ドラッグ＆ドロップ、クリップボードからの貼り付けにも対応します。
 
@@ -127,7 +134,9 @@ AccurateRipのデータベースへの接続には、運営元の第三者アク
 
 ## 翻訳と開発
 
-翻訳を追加するときは、ZIP展開先の `Language` にUTF-8のJSONを置き、アプリを起動し直して「設定」→「一般」の言語欄から選びます。日本語と英語のファイルを雛形にできます。 [翻訳ファイルの作り方](src/CDInfoWorks.Desktop/Language/README.md)
+表示言語は日本語、英語、中国語（簡体字・繁体字）、韓国語、スペイン語、フランス語、ドイツ語、イタリア語、ポルトガル語（ブラジル）、ロシア語、ポーランド語、オランダ語、トルコ語の14言語です。初めて起動したときはOSの表示言語に合わせ、用意のない言語なら英語で表示します。「設定」→「一般」→「言語」で変えられます。日本語と英語以外は機械的な下訳を含むため、おかしな表現があれば[Issue](https://github.com/sake-mikan/cd-info-works/issues)で教えてください。
+
+翻訳を追加・修正するときは、ZIP展開先の `Language` にUTF-8のJSONを置き、アプリを起動し直して「設定」→「一般」の言語欄から選びます。既存のファイルを雛形にできます。 [翻訳ファイルの作り方](src/CDInfoWorks.Desktop/Language/README.md)
 
 ソースからビルドする場合は .NET 10 SDKを使い、リポジトリのルートで実行します。
 
@@ -162,6 +171,6 @@ It also supports AccurateRip v1/v2 database verification and automatic drive off
 
 Rip to FLAC, ALAC, MP3 (LAME), AAC-LC, WAV, WMA Standard, or WMA Lossless, or create a CUE sheet with a single WAV or FLAC image. The tag editor supports MP3, FLAC, M4A, WAV, and WMA without re-encoding the audio.
 
-Download the Windows x64 ZIP, extract all files, and open `CD Info Works.exe`. The ZIP includes the .NET runtime. From version 1.1.0, the app checks GitHub for new releases at startup (at most once a day; this can be turned off) and can download, verify, and install an update, then restart. Choose **English** under **Settings → General → Language**, then save your settings. [GitHub Releases](https://github.com/sake-mikan/cd-info-works/releases/latest) · [Report an issue](https://github.com/sake-mikan/cd-info-works/issues)
+Download the Windows x64 ZIP, extract all files, and open `CD Info Works.exe`. The ZIP includes the .NET runtime. From version 1.1.0, the app checks GitHub for new releases at startup (at most once a day; this can be turned off) and can download, verify, and install an update, then restart. The app starts in your system display language when it is one of the 14 included languages (English, Japanese, Simplified and Traditional Chinese, Korean, Spanish, French, German, Italian, Brazilian Portuguese, Russian, Polish, Dutch and Turkish) and in English otherwise. To change it, use **Settings → General → Language**, then save your settings. Corrections to the translations are welcome. [GitHub Releases](https://github.com/sake-mikan/cd-info-works/releases/latest) · [Report an issue](https://github.com/sake-mikan/cd-info-works/issues)
 
 The detailed documentation is in Japanese. The translation guide is available in Japanese and English. [Architecture](docs/ARCHITECTURE.md) · [Tag editing](docs/TAG-EDITOR.md) · [Privacy](docs/PRIVACY.md) · [Translation guide](src/CDInfoWorks.Desktop/Language/README.md) · [MIT License](LICENSE)

@@ -34,6 +34,8 @@
     <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
       <Button Classes="studio" Content="{Binding ConfirmMajorityLabel}" Command="{Binding ConfirmMajorityCommand}"
               IsVisible="{Binding ShowConfirmMajority}" ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding ConfirmMajorityTip}" />
+      <Button Classes="studio" Content="{Binding FillByListOrderLabel}" Command="{Binding FillByListOrderCommand}"
+              IsVisible="{Binding ShowFillByListOrder}" ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding FillByListOrderTip}" />
       <Button Classes="studio" Content="{Binding CloseReviewLabel}" Click="CloseDetails" IsCancel="True" />
     </StackPanel>
   </Grid>

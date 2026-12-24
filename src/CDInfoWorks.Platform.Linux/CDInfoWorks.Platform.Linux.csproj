@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../CDInfoWorks.Application/CDInfoWorks.Application.csproj" />
+    <!-- WindowsTocParser does no device access: Linux returns the same MMC TOC layout. -->
+    <ProjectReference Include="../CDInfoWorks.Platform.Windows/CDInfoWorks.Platform.Windows.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="CDInfoWorks.Tests" />
+  </ItemGroup>
+</Project>

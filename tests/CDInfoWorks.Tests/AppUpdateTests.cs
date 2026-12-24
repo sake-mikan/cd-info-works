@@ -36,6 +36,29 @@ public sealed class AppUpdateTests
         """;
 
     [Fact]
+    public void AnInstalledCopyPrefersTheSetupAndFallsBackToTheZip()
+    {
+        var withSetup = ReleaseJson().Replace("""
+            { "name": "CDInfoWorks-1.0.0-win-x64-no-accuraterip.zip",
+            """, $$"""
+            { "name": "CDInfoWorks-1.0.0-win-x64-setup.exe", "size": 120,
+              "browser_download_url": "{{Download}}CDInfoWorks-1.0.0-win-x64-setup.exe" },
+            { "name": "CDInfoWorks-1.0.0-win-x64-setup.exe.sha256", "size": 103,
+              "browser_download_url": "{{Download}}CDInfoWorks-1.0.0-win-x64-setup.exe.sha256" },
+            { "name": "CDInfoWorks-1.0.0-win-x64-no-accuraterip.zip",
+            """);
+        Assert.Contains("setup.exe.sha256", withSetup);
+        var setup = AppUpdateClient.ParseRelease(Encoding.UTF8.GetBytes(withSetup), false, Api, setup: true)!;
+        Assert.Equal("CDInfoWorks-1.0.0-win-x64-setup.exe", setup.Package!.Name);
+        Assert.Equal("CDInfoWorks-1.0.0-win-x64-setup.exe.sha256", setup.Checksum!.Name);
+        Assert.Equal("CDInfoWorks-1.0.0-win-x64.zip",
+            AppUpdateClient.ParseRelease(Encoding.UTF8.GetBytes(withSetup), false, Api)!.Package!.Name);
+        Assert.Equal("CDInfoWorks-1.0.0-win-x64.zip",
+            AppUpdateClient.ParseRelease(Encoding.UTF8.GetBytes(ReleaseJson()), false, Api, setup: true)!.Package!.Name);
+        Assert.Equal("CDInfoWorks-1.0.0-win-x64-no-accuraterip-setup.exe", AppUpdateClient.PackageName(new(1, 0, 0), true, setup: true));
+    }
+
+    [Fact]
     public void TheLatestReleaseIsReadWithTheAssetsForThisBuild()
     {
         var digest = new string('a', 64);

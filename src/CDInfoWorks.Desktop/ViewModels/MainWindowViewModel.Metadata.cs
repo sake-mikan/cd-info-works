@@ -113,6 +113,9 @@ public sealed partial class MainWindowViewModel
     public bool ShowConfirmMajority => SuggestMetadata && SuggestionOrder == 0 && comparedCandidates.Count > 1;
     public string ConfirmMajorityLabel => Text("ConfirmMajority");
     public string ConfirmMajorityTip => Text("ConfirmMajorityTip");
+    public bool ShowFillByListOrder => comparedCandidates.Count > 1;
+    public string FillByListOrderLabel => Text("FillByListOrder");
+    public string FillByListOrderTip => Text("FillByListOrderTip");
     public string ReviewMenuLabel => Text("ReviewMenu");
     public bool HasReviewItems => HasMetadataConflicts || RecommendedCount > 0;
     public string PreviewCandidateLabel => Text("PreviewCandidate");
@@ -249,6 +252,51 @@ public sealed partial class MainWindowViewModel
             MetadataValuesChanged();
         }
         SetStatus("MajorityConfirmed");
+    }
+
+    /// <summary>The checked candidates, top of the candidate list first.</summary>
+    private Guid[] CandidateListOrder() =>
+        VisibleCandidates.Where(row => row.IsChecked).Select(row => row.Comparable.Id).ToArray();
+
+    /// <summary>
+    /// For a field nobody has decided yet, the value of the highest checked candidate in the candidate list that has one:
+    /// what the top source leaves empty is taken from the next one down.
+    /// </summary>
+    internal static MetadataChoice? ListOrderChoice(MetadataCellViewModel cell, IReadOnlyList<Guid> order)
+    {
+        if (!cell.CanEdit || cell.IsManual || cell.Selected is not null || cell.Options.Count == 0) return null;
+        foreach (var id in order)
+            if (cell.SourceChoices.FirstOrDefault(choice => choice.CandidateId == id && choice.Value.Length > 0) is { } choice)
+                return choice;
+        return null;
+    }
+
+    private bool CanFillByListOrder()
+    {
+        if (!IsIdle || !ShowFillByListOrder) return false;
+        var order = CandidateListOrder();
+        return cells.Values.Any(cell => ListOrderChoice(cell, order) is not null);
+    }
+
+    [RelayCommand(CanExecute = nameof(CanFillByListOrder))]
+    private void FillByListOrder()
+    {
+        if (!CanFillByListOrder()) return;
+        var order = CandidateListOrder();
+        if (ReviewCell is { } open && ListOrderChoice(open, order) is not null) ReviewCell = lastReview = null;
+        var filled = 0;
+        confirmingMajority = true; // Recompute once at the end, not per field.
+        try
+        {
+            foreach (var cell in cells.Values)
+                if (ListOrderChoice(cell, order) is { } choice) { cell.Choose(choice); filled++; }
+        }
+        finally
+        {
+            confirmingMajority = false;
+            MetadataValuesChanged();
+        }
+        ShowStatusText(FormatText("FilledByListOrder", filled));
     }
 
     private bool InitialCheck(CandidateViewModel row, bool singleRelease) =>
@@ -488,6 +536,8 @@ public sealed partial class MainWindowViewModel
         OnPropertyChanged(nameof(ReviewReasons));
         OnPropertyChanged(nameof(ShowConfirmMajority));
         ConfirmMajorityCommand.NotifyCanExecuteChanged();
+        OnPropertyChanged(nameof(ShowFillByListOrder));
+        FillByListOrderCommand.NotifyCanExecuteChanged();
         OnPropertyChanged(nameof(RecommendedCount));
         OnPropertyChanged(nameof(HasReviewItems));
         OnPropertyChanged(nameof(ComparisonRows));

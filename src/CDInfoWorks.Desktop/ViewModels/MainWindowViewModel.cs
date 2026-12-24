@@ -276,6 +276,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         SearchFreedbCommand.NotifyCanExecuteChanged(); StartRipCommand.NotifyCanExecuteChanged(); VerifyCommand.NotifyCanExecuteChanged();
         SearchCdInfoMasterCommand.NotifyCanExecuteChanged();
         ConfirmMajorityCommand.NotifyCanExecuteChanged();
+        FillByListOrderCommand.NotifyCanExecuteChanged();
         LoadRipCommand.NotifyCanExecuteChanged();
         ExportCommand.NotifyCanExecuteChanged();
         OnPropertyChanged(nameof(CanRip));

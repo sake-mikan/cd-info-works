@@ -59,7 +59,12 @@ public sealed class LanguageCatalog
         CultureInfo? Find(CultureInfo? culture)
         {
             for (var current = culture; current is not null && current.Name.Length > 0; current = current.Parent)
+            {
                 if (packs.ContainsKey(current.Name)) return current;
+                // A bare "zh" names no script; Simplified is the most widely used one.
+                if (current.Name.Equals("zh", StringComparison.OrdinalIgnoreCase) && packs.ContainsKey("zh-Hans"))
+                    return CultureInfo.GetCultureInfo("zh-Hans");
+            }
             return null;
         }
 

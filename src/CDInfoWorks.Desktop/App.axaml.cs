@@ -16,6 +16,7 @@ using CDInfoWorks.Infrastructure.Networking;
 using CDInfoWorks.Infrastructure.Ripping;
 using CDInfoWorks.Infrastructure.Updates;
 using CDInfoWorks.Platform.Windows;
+using CDInfoWorks.Platform.Linux.Discs;
 using CDInfoWorks.Platform.Windows.Discs;
 
 namespace CDInfoWorks.Desktop;
@@ -53,8 +54,12 @@ public partial class App : Avalonia.Application
 #endif
             var artwork = new CoverArtArchive(http);
             var appVersion = typeof(App).Assembly.GetName().Version!.ToString(3);
-            var ripper = OperatingSystem.IsWindows() ? new RepeatedReadRipper(new WindowsCdAudioSource()) : null;
-            var vm = new MainWindowViewModel(OperatingSystem.IsWindows() ? new WindowsCdDriveService() : null,
+            ICdAudioSource? audioSource = OperatingSystem.IsWindows() ? new WindowsCdAudioSource() :
+                OperatingSystem.IsLinux() ? new LinuxCdAudioSource() : null;
+            ICdDriveService? drives = OperatingSystem.IsWindows() ? new WindowsCdDriveService() :
+                OperatingSystem.IsLinux() ? new LinuxCdDriveService() : null;
+            var ripper = audioSource is null ? null : new RepeatedReadRipper(audioSource);
+            var vm = new MainWindowViewModel(drives,
                 () => CreateMusicBrainzProvider(http, appVersion), DiscIdentifiers.MusicBrainz,
                 code =>
                 {
@@ -82,6 +87,9 @@ public partial class App : Avalonia.Application
                 new CdInfoMasterProvider(http, Uri.TryCreate(DesktopPaths.EnvironmentValue("CDINFO_MASTER_API"),
                     UriKind.Absolute, out var masterUrl) ? masterUrl : new("https://cdinfo-master.com")));
             vm.ApplySettings(settings);
+            // Linux and macOS have no FFmpeg download: use the one installed with the system's package manager.
+            if (!OperatingSystem.IsWindows() && string.IsNullOrWhiteSpace(vm.FfmpegPath) && FindOnPath("ffmpeg") is { } systemFfmpeg)
+                vm.FfmpegPath = systemFfmpeg;
             RequestedThemeVariant = DesktopThemes.VariantFor(vm.ThemeId);
             vm.PropertyChanged += (_, args) =>
             {
@@ -100,6 +108,10 @@ public partial class App : Avalonia.Application
                 vm.TrackPlayback = new WindowsCdTrackPlayback(new WindowsCdAudioSource());
                 vm.ConfirmMusicCenterRecycle = window.ConfirmMusicCenterRecycleAsync;
                 vm.RecycleMusicCenterFiles = WindowsRecycleBin.MoveImportedAudioAsync;
+            }
+            else if (OperatingSystem.IsLinux())
+            {
+                vm.EjectMediaAsync = LinuxCdDriveService.EjectAsync;
             }
             if (setup is not null)
             {
@@ -263,4 +275,8 @@ public partial class App : Avalonia.Application
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException) { }
         return (null, DateTime.MinValue, -1);
     }
+
+    private static string? FindOnPath(string name) =>
+        (Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries)
+            .Select(folder => Path.Combine(folder, name)).FirstOrDefault(File.Exists);
 }

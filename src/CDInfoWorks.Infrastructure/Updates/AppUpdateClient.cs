@@ -20,7 +20,11 @@ public sealed record LatestRelease(Version Version, string Tag, Uri Page, string
 }
 
 /// <summary>A verified release ZIP and the folder it was extracted to.</summary>
-public sealed record DownloadedUpdate(Version Version, string ArchivePath, string PackageDirectory);
+/// <param name="PackageDirectory">The extracted ZIP; for a setup, the folder that holds it.</param>
+public sealed record DownloadedUpdate(Version Version, string ArchivePath, string PackageDirectory)
+{
+    public bool IsSetup => ArchivePath.EndsWith(".exe", StringComparison.OrdinalIgnoreCase);
+}
 
 public enum UpdateStage { Downloading, Verifying, Extracting }
 
@@ -37,11 +41,12 @@ public sealed partial class AppUpdateClient(HttpClient http, string userAgent, U
     private const long MaximumExtractedBytes = 1024L * 1024 * 1024;
     private readonly Uri api = latestReleaseApi ?? DefaultLatestReleaseApi;
 
-    public static string PackageName(Version version, bool localVerification) =>
-        $"CDInfoWorks-{version.ToString(3)}-win-x64{(localVerification ? "-no-accuraterip" : "")}.zip";
+    public static string PackageName(Version version, bool localVerification, bool setup = false) =>
+        $"CDInfoWorks-{version.ToString(3)}-win-x64{(localVerification ? "-no-accuraterip" : "")}{(setup ? "-setup.exe" : ".zip")}";
 
     /// <returns>The latest release, or null when the repository has no published release yet.</returns>
-    public async Task<LatestRelease?> GetLatestAsync(bool localVerification, CancellationToken token)
+    /// <param name="setup">The app was installed by the setup: prefer the setup asset, and fall back to the ZIP.</param>
+    public async Task<LatestRelease?> GetLatestAsync(bool localVerification, CancellationToken token, bool setup = false)
     {
         using var request = ApplicationUserAgent.Get(api, userAgent);
         request.Headers.Accept.ParseAdd("application/vnd.github+json");
@@ -50,10 +55,17 @@ public sealed partial class AppUpdateClient(HttpClient http, string userAgent, U
         if (response.StatusCode == HttpStatusCode.NotFound) return null;
         response.EnsureSuccessStatusCode();
         var json = await BoundedResponse.ReadAsync(response.Content, MaximumReleaseJson, token).ConfigureAwait(false);
-        return ParseRelease(json, localVerification, api);
+        return ParseRelease(json, localVerification, api, setup);
     }
 
-    internal static LatestRelease? ParseRelease(ReadOnlySpan<byte> json, bool localVerification, Uri api)
+    internal static LatestRelease? ParseRelease(ReadOnlySpan<byte> json, bool localVerification, Uri api, bool setup = false)
+    {
+        var release = ParseRelease(json, localVerification, api, PackageNameFor(setup));
+        return setup && release is { CanInstall: false } ? ParseRelease(json, localVerification, api, PackageNameFor(false)) : release;
+        Func<Version, string> PackageNameFor(bool asSetup) => version => PackageName(version, localVerification, asSetup);
+    }
+
+    private static LatestRelease? ParseRelease(ReadOnlySpan<byte> json, bool localVerification, Uri api, Func<Version, string> packageNameFor)
     {
         using var document = JsonDocument.Parse(json.ToArray());
         var root = document.RootElement;
@@ -66,7 +78,7 @@ public sealed partial class AppUpdateClient(HttpClient http, string userAgent, U
         var page = TrustedUri(String(root, "html_url"), api) ?? throw new InvalidDataException("Unexpected release page.");
         DateTimeOffset? published = DateTimeOffset.TryParse(String(root, "published_at"), CultureInfo.InvariantCulture,
             DateTimeStyles.AssumeUniversal, out var date) ? date : null;
-        var packageName = PackageName(version, localVerification);
+        var packageName = packageNameFor(version);
         ReleaseAsset? package = null, checksum = null;
         if (root.TryGetProperty("assets", out var assets) && assets.ValueKind == JsonValueKind.Array)
         {
@@ -104,6 +116,12 @@ public sealed partial class AppUpdateClient(HttpClient http, string userAgent, U
             throw new InvalidDataException("The published checksums do not agree.");
         var archive = Path.Combine(folder, package.Name);
         await DownloadPackageAsync(package, archive, expected, progress, token).ConfigureAwait(false);
+        if (package.Name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+        {
+            if (ReadFileVersion(archive)?.ToString(3) != release.Version.ToString(3))
+                throw new InvalidDataException("The setup is not the expected version.");
+            return new(release.Version, archive, folder);
+        }
 
         progress?.Report(new(UpdateStage.Extracting));
         var extracted = Path.Combine(folder, "package");
