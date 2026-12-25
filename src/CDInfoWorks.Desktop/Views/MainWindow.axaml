@@ -642,7 +642,13 @@
                   ToolTip.Tip="{Binding EncoderSettingsLabel}" AutomationProperties.Name="{Binding EncoderSettingsLabel}">
             <TextBlock Text="⚙" FontSize="18" />
           </Button>
-          <Button Classes="rip" Content="{Binding StartRipLabel}" Command="{Binding StartRipCommand}" />
+          <Button Name="StartRipButton" Classes="rip" Command="{Binding StartRipCommand}" AutomationProperties.Name="{Binding StartRipLabel}"
+                  MinWidth="200" MinHeight="40" Padding="18,6" Margin="6,0,0,0" FontSize="16" HorizontalContentAlignment="Center">
+            <StackPanel Orientation="Horizontal" Spacing="9">
+              <PathIcon Width="30" Height="20" Data="F0 M10,0 A10,10 0 1 0 10,20 A10,10 0 1 0 10,0 Z M10,7 A3,3 0 1 1 10,13 A3,3 0 1 1 10,7 Z M24,3 H27 V11 H30 L25.5,17 L21,11 H24 Z" />
+              <TextBlock Text="{Binding StartRipLabel}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
         </StackPanel>
       </Grid>
       <Border Background="{DynamicResource StudioSoft}" CornerRadius="4" Padding="8,3">

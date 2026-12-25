@@ -92,7 +92,8 @@ public partial class MainWindow : Window
     private async void OpenGuide(object? sender, RoutedEventArgs e)
     {
         if (DataContext is not MainWindowViewModel vm) return;
-        var sections = new StackPanel { Spacing = 14 };
+        // The right margin keeps the text clear of the scroll bar.
+        var sections = new StackPanel { Spacing = 14, Margin = new Avalonia.Thickness(0, 0, 16, 0) };
         foreach (var topic in new[] { "Disc", "Metadata", "Rip", "Tags", "Submit", "Troubleshooting" })
         {
             var bodyKey = topic == "Rip" && !vm.HasAccurateRip ? "GuideLocalRipBody" : "Guide" + topic + "Body";

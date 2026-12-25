@@ -74,6 +74,7 @@ ja.FfmpegTask=FFmpeg 9.0.2 をダウンロードして入れる（約 110 MB・G
 ja.FfmpegPageTitle=FFmpeg のダウンロード
 ja.FfmpegPageDescription=ダウンロードして内容を確認しています。
 ja.FfmpegFailed=FFmpeg をダウンロードできませんでした。%n%nFFmpeg なしでインストールを続けますか？ FFmpeg はあとからアプリの中でも入れられます。
+ja.FfmpegCancelled=FFmpeg のダウンロードを中止しました。%n%nFFmpeg なしでインストールを続けますか？ FFmpeg はあとからアプリの中でも入れられます。
 ja.FfmpegExtractFailed=FFmpeg を配置できませんでした。CD Info Works のインストールは完了しています。FFmpeg はアプリの中から入れられます。
 ja.UninstallShortcut=CD Info Works をアンインストール
 ja.LaunchApp=CD Info Works を起動する
@@ -93,6 +94,7 @@ en.FfmpegTask=Download and install FFmpeg 9.0.2 (about 110 MB, GPLv3, from GitHu
 en.FfmpegPageTitle=Downloading FFmpeg
 en.FfmpegPageDescription=Setup is downloading and checking FFmpeg.
 en.FfmpegFailed=FFmpeg could not be downloaded.%n%nContinue installing without FFmpeg? You can also get it later inside the app.
+en.FfmpegCancelled=The FFmpeg download was cancelled.%n%nContinue installing without FFmpeg? You can also get it later inside the app.
 en.FfmpegExtractFailed=FFmpeg could not be put in place. CD Info Works itself is installed. You can get FFmpeg inside the app.
 en.UninstallShortcut=Uninstall CD Info Works
 en.LaunchApp=Start CD Info Works
@@ -155,10 +157,17 @@ begin
   Result := UserRoot('CDInfoWorks') + '\settings.json';
 end;
 
+{ The app leaves this file once it has taken over the settings of its former name, DiscStudio, and then never does so again. }
+function MigratedMarker: String;
+begin
+  Result := UserRoot('CDInfoWorks') + '\.preferences-migrated';
+end;
+
 { The wizard only writes first-time settings. Existing settings (including ones from the ZIP version) are kept. }
 function HasSettings: Boolean;
 begin
-  Result := FileExists(SettingsPath) or FileExists(UserRoot('DiscStudio') + '\settings.json');
+  Result := FileExists(SettingsPath) or
+    (FileExists(UserRoot('DiscStudio') + '\settings.json') and not FileExists(MigratedMarker));
 end;
 
 procedure BrowseOutput(Sender: TObject);
@@ -262,6 +271,8 @@ begin
 end;
 
 function NextButtonClick(CurPageID: Integer): Boolean;
+var
+  Question: String;
 begin
   Result := True;
   if (CurPageID <> wpReady) or FfmpegReady or not WantsFfmpeg then Exit;
@@ -274,7 +285,9 @@ begin
       FfmpegReady := True;
     except
       Log('FFmpeg download: ' + GetExceptionMessage);
-      Result := SuppressibleMsgBox(CustomMessage('FfmpegFailed'), mbConfirmation, MB_YESNO, IDYES) = IDYES;
+      if FfmpegPage.AbortedByUser then Question := CustomMessage('FfmpegCancelled')
+      else Question := CustomMessage('FfmpegFailed');
+      Result := SuppressibleMsgBox(Question, mbConfirmation, MB_YESNO, IDYES) = IDYES;
     end;
   finally
     FfmpegPage.Hide;
@@ -372,6 +385,12 @@ begin
      (MsgBox(CustomMessage('RemoveUserData'), mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES) then
   begin
     DelTree(UserRoot('CDInfoWorks'), True, True, True);
+    { Without the marker, the next installation would bring back the old DiscStudio settings. }
+    if DirExists(UserRoot('DiscStudio')) then
+    begin
+      ForceDirectories(UserRoot('CDInfoWorks'));
+      SaveStringToFile(MigratedMarker, '', False);
+    end;
     { FFmpeg from this setup or from the app. Other files in the folder may be the user's own. }
     DeleteFile(FfmpegPath);
     DeleteFile(ExpandConstant('{app}\tools\ffmpeg.LICENSE.txt'));

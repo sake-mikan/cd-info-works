@@ -3,6 +3,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
+using CDInfoWorks.Desktop.Localization;
 using CDInfoWorks.Application.Abstractions;
 using CDInfoWorks.Desktop.Settings;
 using CDInfoWorks.Desktop.Updates;
@@ -91,10 +92,13 @@ public partial class App : Avalonia.Application
             if (!OperatingSystem.IsWindows() && string.IsNullOrWhiteSpace(vm.FfmpegPath) && FindOnPath("ffmpeg") is { } systemFfmpeg)
                 vm.FfmpegPath = systemFfmpeg;
             RequestedThemeVariant = DesktopThemes.VariantFor(vm.ThemeId);
+            Resources[UiFonts.ResourceKey] = UiFonts.For(vm.Language);
             vm.PropertyChanged += (_, args) =>
             {
                 if (args.PropertyName == nameof(MainWindowViewModel.ThemeId))
                     RequestedThemeVariant = DesktopThemes.VariantFor(vm.ThemeId);
+                // An empty name means that everything changed, as when the display language does.
+                if (string.IsNullOrEmpty(args.PropertyName)) Resources[UiFonts.ResourceKey] = UiFonts.For(vm.Language);
             };
             vm.ChoicesStore = CDInfoWorks.Desktop.Settings.DiscChoicesStore.ForCurrentUser();
             if (OperatingSystem.IsWindows())
