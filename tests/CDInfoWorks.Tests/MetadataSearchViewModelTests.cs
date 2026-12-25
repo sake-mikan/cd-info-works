@@ -471,6 +471,13 @@ public sealed class MetadataSearchViewModelTests
         vm.Candidates.Add(new(player) { IsChecked = true });
         Assert.Equal(1, vm.PendingCount);
         Assert.All(vm.Tracks, track => Assert.True(track.Genre.NeedsChoice));
+        // The messages count decisions the same way as the review summary: one genre for the whole disc.
+        var pending = vm.PendingCount;
+        vm.FillByListOrderCommand.Execute(null);
+        Assert.Equal(vm.FormatText("FilledByListOrder", pending), vm.Status);
+        vm.UndoBulkChoicesCommand.Execute(null);
+        Assert.Equal(vm.FormatText("BulkChoicesUndone", pending), vm.Status);
+        Assert.Equal(pending, vm.PendingCount);
         vm.Tracks[0].Genre.SourceOptions.Single(option => option.Source.Name == "Player").ApplyColumn.Execute(null);
         Assert.Equal(0, vm.PendingCount);
         Assert.All(vm.Tracks, track => Assert.Equal("Ａｎｉｍａｔｉｏｎ", track.Genre.Selected!.Value));

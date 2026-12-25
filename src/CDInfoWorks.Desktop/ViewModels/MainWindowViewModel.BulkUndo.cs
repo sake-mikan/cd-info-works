@@ -42,11 +42,12 @@ public sealed partial class MainWindowViewModel
         BulkChange[] changes;
         do changes = bulkChanges.Pop().Where(StillInPlace).ToArray();
         while (changes.Length == 0);
+        var undone = changes.Select(change => cells.TryGetValue(change.Key, out var cell) ? ReviewKey(cell) : change.Key).Distinct().Count();
         foreach (var change in changes)
             if (change.Before is { } before) fieldChoices[change.Key] = before;
             else fieldChoices.Remove(change.Key);
         if (DiscId.Length > 0) SetChoicesState("SavedChoiceDirty");
         RebuildMetadata();
-        ShowStatusText(FormatText("BulkChoicesUndone", changes.Length));
+        ShowStatusText(FormatText("BulkChoicesUndone", undone));
     }
 }

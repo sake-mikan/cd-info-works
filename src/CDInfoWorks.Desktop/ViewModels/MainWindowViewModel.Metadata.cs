@@ -284,13 +284,13 @@ public sealed partial class MainWindowViewModel
         if (!CanFillByListOrder()) return;
         var order = CandidateListOrder();
         if (ReviewCell is { } open && ListOrderChoice(open, order) is not null) ReviewCell = lastReview = null;
-        var filled = 0;
+        var filled = new HashSet<FieldKey>();
         ChangeInBulk(() =>
         {
             foreach (var cell in cells.Values)
-                if (ListOrderChoice(cell, order) is { } choice) { cell.Choose(choice); filled++; }
+                if (ListOrderChoice(cell, order) is { } choice) { cell.Choose(choice); filled.Add(ReviewKey(cell)); }
         });
-        ShowStatusText(FormatText("FilledByListOrder", filled));
+        ShowStatusText(FormatText("FilledByListOrder", filled.Count));
     }
 
     private bool InitialCheck(CandidateViewModel row, bool singleRelease) =>
@@ -335,8 +335,12 @@ public sealed partial class MainWindowViewModel
         return ReviewCell = lastReview = pending[(index + 1) % pending.Length];
     }
 
+    /// <summary>One genre shared by the whole disc is one decision, however many cells show it.</summary>
+    private static FieldKey ReviewKey(MetadataCellViewModel cell) =>
+        cell.GroupedGenre ? new FieldKey(MetadataField.TrackGenre) : cell.Key;
+
     private IEnumerable<MetadataCellViewModel> ReviewCells(Func<MetadataCellViewModel, bool> filter) =>
-        cells.Values.Where(filter).GroupBy(cell => cell.GroupedGenre ? new FieldKey(MetadataField.TrackGenre) : cell.Key)
+        cells.Values.Where(filter).GroupBy(ReviewKey)
             .Select(group => group.OrderBy(cell => cell.GroupedGenre && cell.Key.TrackNumber is null).First());
 
     private int PreferenceRank(MetadataField field, string provider)
