@@ -110,6 +110,8 @@ public sealed partial class MainWindowViewModel
         .Select(cell => (cell.NeedsChoice ? Text("ChoiceRequired") : Text("ReviewRecommended")) + " " +
             (cell.GroupedGenre ? Text("AllTrackGenres") : cell.Label)));
     public string AgreementLegend => Text("AgreementLegend");
+    public string ChoiceRequiredLabel => Text("ChoiceRequired");
+    public string ReviewRecommendedLabel => Text("ReviewRecommended");
     public bool ShowConfirmMajority => SuggestMetadata && SuggestionOrder == 0 && comparedCandidates.Count > 1;
     public string ConfirmMajorityLabel => Text("ConfirmMajority");
     public string ConfirmMajorityTip => Text("ConfirmMajorityTip");
@@ -142,8 +144,10 @@ public sealed partial class MainWindowViewModel
         SelectedValue(MetadataField.CatalogNumber) is { } catalog ? Text("FieldCatalogNumber") + " " + catalog : null
     }.Where(value => !string.IsNullOrWhiteSpace(value)));
     public bool CanRememberChoices => IsIdle && DiscId.Length > 0 && ChoicesStore is not null && (comparedCandidates.Count > 0 || fieldChoices.Count > 0);
-    public string MetadataReviewSummary => comparedCandidates.Count == 0 ? CandidateUseLabel : FormatText("ReviewSummary",
-        comparedCandidates.Select(c => c.Source.ProviderId).Distinct().Count(), PendingCount, RecommendedCount);
+    public string MetadataReviewSummary => comparedCandidates.Count == 0 ? CandidateUseLabel : FormatText(
+        PendingCount > 0 ? "ReviewSummaryPending" : "ReviewSummary",
+        comparedCandidates.Select(c => c.Source.ProviderId).Distinct().Count(), PendingCount, RecommendedCount,
+        PendingCount - DetailsPendingCount, DetailsPendingCount);
     public string TrackLyricistColumn => Text("FieldLyricist");
     public string TrackComposerColumn => Text("FieldComposer");
     public string TrackArrangerColumn => Text("TrackArrangerColumn");
@@ -200,6 +204,7 @@ public sealed partial class MainWindowViewModel
     internal void ClearMetadataChoices()
     {
         fieldChoices.Clear();
+        bulkChanges.Clear();
         candidateChecks.Clear();
         SelectedTrack = null;
         lastReview = null;
@@ -241,17 +246,11 @@ public sealed partial class MainWindowViewModel
         if (!CanConfirmMajority()) return;
         if (ReviewCell?.ReviewRecommended == true) ReviewCell = lastReview = null;
         // Include every field in a grouped review item. Each field keeps its original source record.
-        confirmingMajority = true;
-        try
+        ChangeInBulk(() =>
         {
             foreach (var cell in cells.Values)
                 if (cell.ReviewRecommended && cell.Recommendation is { } recommendation) cell.Choose(recommendation);
-        }
-        finally
-        {
-            confirmingMajority = false;
-            MetadataValuesChanged();
-        }
+        });
         SetStatus("MajorityConfirmed");
     }
 
@@ -286,17 +285,11 @@ public sealed partial class MainWindowViewModel
         var order = CandidateListOrder();
         if (ReviewCell is { } open && ListOrderChoice(open, order) is not null) ReviewCell = lastReview = null;
         var filled = 0;
-        confirmingMajority = true; // Recompute once at the end, not per field.
-        try
+        ChangeInBulk(() =>
         {
             foreach (var cell in cells.Values)
                 if (ListOrderChoice(cell, order) is { } choice) { cell.Choose(choice); filled++; }
-        }
-        finally
-        {
-            confirmingMajority = false;
-            MetadataValuesChanged();
-        }
+        });
         ShowStatusText(FormatText("FilledByListOrder", filled));
     }
 
@@ -374,13 +367,16 @@ public sealed partial class MainWindowViewModel
     private void ApplySourceToColumn(FieldKey field, string provider)
     {
         var grouped = cells.GetValueOrDefault(field)?.GroupedGenre == true;
-        foreach (var cell in cells.Values)
+        ChangeInBulk(() =>
         {
-            if (cell.IsManual || (grouped ? !cell.GroupedGenre : cell.Key.Field != field.Field || cell.Key.TrackNumber is null)) continue;
-            var choices = cell.SourceChoices.Where(choice => choice.Provider == provider && choice.Value.Length > 0)
-                .DistinctBy(choice => MetadataComparison.Key(cell.Key.Field, choice.Value)).Take(2).ToArray();
-            if (choices.Length == 1) cell.Choose(choices[0]);
-        }
+            foreach (var cell in cells.Values)
+            {
+                if (cell.IsManual || (grouped ? !cell.GroupedGenre : cell.Key.Field != field.Field || cell.Key.TrackNumber is null)) continue;
+                var choices = cell.SourceChoices.Where(choice => choice.Provider == provider && choice.Value.Length > 0)
+                    .DistinctBy(choice => MetadataComparison.Key(cell.Key.Field, choice.Value)).Take(2).ToArray();
+                if (choices.Length == 1) cell.Choose(choices[0]);
+            }
+        });
     }
 
     private void RebuildMetadata()
@@ -540,6 +536,8 @@ public sealed partial class MainWindowViewModel
         ConfirmMajorityCommand.NotifyCanExecuteChanged();
         OnPropertyChanged(nameof(ShowFillByListOrder));
         FillByListOrderCommand.NotifyCanExecuteChanged();
+        OnPropertyChanged(nameof(ShowUndoBulkChoices));
+        UndoBulkChoicesCommand.NotifyCanExecuteChanged();
         OnPropertyChanged(nameof(RecommendedCount));
         OnPropertyChanged(nameof(HasReviewItems));
         OnPropertyChanged(nameof(ComparisonRows));

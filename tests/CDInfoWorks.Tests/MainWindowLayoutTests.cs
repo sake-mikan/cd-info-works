@@ -43,7 +43,15 @@ public sealed class MainWindowLayoutTests
         model.ShowEncoderSetupStatus("FfmpegNotSetUp");
         model.ExportFormatIndex = format;
         Assert.Equal(shown, model.EncoderSetupText.Length > 0);
+        if (format < 2) Assert.Contains(format == 0 ? "FLAC" : "ALAC", model.EncoderSetupText, StringComparison.Ordinal);
     }
+
+    [Theory]
+    [InlineData(-50, 140)] // a long track list keeps its space
+    [InlineData(180, 180)]
+    [InlineData(600, 260)]
+    public void FullTextPaneUsesOnlyTheSpaceTheTrackListLeaves(double unused, double height) =>
+        Assert.Equal(height, Desktop.Views.MainWindow.DetailsHeightFor(unused));
 
     [Fact]
     public void DriveShortNameLeavesOutTheVendor()

@@ -10,7 +10,7 @@ namespace CDInfoWorks.Desktop.Views;
 
 public partial class MainWindow
 {
-    private const double DefaultCandidateShare = 0.22, DefaultCoverWidth = 218, DefaultDetailsHeight = 140, MinDetailsHeight = 60;
+    private const double DefaultCandidateShare = 0.22, DefaultCoverWidth = 218, DefaultDetailsHeight = 140, MaxDefaultDetailsHeight = 260, MinDetailsHeight = 60;
     private MainWindowViewModel? layoutModel;
     private WindowLayout? savedLayout;
 
@@ -19,9 +19,11 @@ public partial class MainWindow
         foreach (var name in new[] { "CandidateSplitter", "CoverSplitter", "DetailsSplitter" })
         {
             var splitter = this.FindControl<GridSplitter>(name)!;
-            splitter.DragCompleted += (_, _) => CapturePaneSizes();
-            splitter.KeyUp += (_, _) => CapturePaneSizes();
+            var details = name == "DetailsSplitter";
+            splitter.DragCompleted += (_, _) => CapturePaneSizes(details);
+            splitter.KeyUp += (_, _) => CapturePaneSizes(details);
         }
+        this.FindControl<Grid>("TrackPane")!.SizeChanged += (_, e) => { if (e.HeightChanged) ApplyLayout(); };
         // The cells are buttons and keep the press to themselves, so select their row here.
         var list = this.FindControl<ListBox>("TrackList")!;
         list.AddHandler(PointerPressedEvent, SelectTrackRow, RoutingStrategies.Tunnel);
@@ -47,7 +49,8 @@ public partial class MainWindow
 
     private void LayoutModelChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(MainWindowViewModel.Layout) or nameof(MainWindowViewModel.HasComparisons)) ApplyLayout();
+        if (e.PropertyName is nameof(MainWindowViewModel.Layout) or nameof(MainWindowViewModel.HasComparisons)
+            or nameof(MainWindowViewModel.VisibleTracks)) ApplyLayout();
         // Resetting the settings also resets the columns.
         if (e.PropertyName == nameof(MainWindowViewModel.Layout) && layoutModel!.Layout is null) RestoreTrackWidths();
     }
@@ -66,11 +69,21 @@ public partial class MainWindow
         var rows = this.FindControl<Grid>("TrackPane")!.RowDefinitions;
         rows[3].MinHeight = open ? 56 : 0;
         rows[5].MinHeight = open ? MinDetailsHeight : 0;
-        rows[5].Height = open ? new GridLength(Math.Clamp(layout?.DetailsHeight ?? DefaultDetailsHeight, MinDetailsHeight, 1000)) : GridLength.Auto;
+        rows[5].Height = open ? new GridLength(Math.Clamp(layout?.DetailsHeight ?? AutomaticDetailsHeight(), MinDetailsHeight, 1000)) : GridLength.Auto;
         this.FindControl<GridSplitter>("DetailsSplitter")!.IsVisible = open;
         this.FindControl<Border>("TrackDetailsPane")!.IsVisible = shown;
         this.FindControl<ScrollViewer>("TrackDetailsBody")!.IsVisible = open;
     }
+
+    /// <summary>Until the user sets a height, the full-text pane takes the space a short track list leaves empty.</summary>
+    private double AutomaticDetailsHeight()
+    {
+        var pane = this.FindControl<Grid>("TrackPane")!;
+        const double headersAndSplitter = 130, rowHeight = 26;
+        return DetailsHeightFor(pane.Bounds.Height - headersAndSplitter - (layoutModel?.VisibleTracks.Count() ?? 0) * rowHeight);
+    }
+
+    internal static double DetailsHeightFor(double unusedHeight) => Math.Clamp(unusedHeight, DefaultDetailsHeight, MaxDefaultDetailsHeight);
 
     private void RestoreTrackWidths()
     {
@@ -80,7 +93,7 @@ public partial class MainWindow
         ApplyTrackColumnWidths(this.FindControl<Grid>("TrackColumnHeaders")!, this.FindControl<ListBox>("TrackList")!.Scroll?.Viewport.Width ?? 0);
     }
 
-    private void CapturePaneSizes()
+    private void CapturePaneSizes(bool detailsMoved)
     {
         if (layoutModel is not { } vm) return;
         var panes = this.FindControl<Grid>("PaneGrid")!.ColumnDefinitions;
@@ -89,7 +102,7 @@ public partial class MainWindow
         {
             CandidateShare = panes[0].Width.Value / (panes[0].Width.Value + panes[2].Width.Value),
             CoverWidth = panes[4].Width.Value,
-            DetailsHeight = details.Height.IsAbsolute ? details.Height.Value : vm.Layout?.DetailsHeight
+            DetailsHeight = detailsMoved && details.Height.IsAbsolute ? details.Height.Value : vm.Layout?.DetailsHeight
         };
     }
 

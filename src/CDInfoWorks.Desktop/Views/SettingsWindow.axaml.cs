@@ -12,8 +12,8 @@ public partial class SettingsWindow : Window
 {
     public SettingsWindow() => AvaloniaXamlLoader.Load(this);
     private int? priorityDrag;
-    internal void SelectEncoderTab() =>
-        this.FindControl<TabControl>("SettingsTabs")!.SelectedItem = this.FindControl<TabItem>("EncoderTab");
+    internal void SelectTab(string name) =>
+        this.FindControl<TabControl>("SettingsTabs")!.SelectedItem = this.FindControl<TabItem>(name);
 
     protected override void OnClosed(EventArgs e)
     {

@@ -65,7 +65,8 @@ public partial class MainWindow : Window
         if (this.FindControl<Button>("MasterSearchButton") is { } button) button.Flyout?.ShowAt(button);
     }
 
-    private async void OpenEncoderSettings(object? sender, RoutedEventArgs e) => await ShowSettingsAsync(openEncoder: true);
+    private async void OpenEncoderSettings(object? sender, RoutedEventArgs e) => await ShowSettingsAsync("EncoderTab");
+    private async void OpenSavePathSettings(object? sender, RoutedEventArgs e) => await ShowSettingsAsync("SavePathsTab");
 
     private void OpenDiscInformation(object? sender, EventArgs e)
     {
@@ -284,13 +285,13 @@ public partial class MainWindow : Window
             await new AlbumDetailsWindow { DataContext = vm }.ShowDialog(this);
     }
 
-    private async Task ShowSettingsAsync(bool openEncoder = false)
+    private async Task ShowSettingsAsync(string? tab = null)
     {
         if (DataContext is MainWindowViewModel { IsIdle: true } vm)
         {
             var settings = new SettingsViewModel(vm, SettingsStore);
             var window = new SettingsWindow { DataContext = settings };
-            if (openEncoder) window.SelectEncoderTab();
+            if (tab is not null) window.SelectTab(tab);
             vm.PropertyChanged += settings.UpdateAutomaticFfmpegPath;
             try { await window.ShowDialog(this); }
             finally { vm.PropertyChanged -= settings.UpdateAutomaticFfmpegPath; }

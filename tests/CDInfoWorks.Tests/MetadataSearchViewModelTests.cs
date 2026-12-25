@@ -359,6 +359,75 @@ public sealed class MetadataSearchViewModelTests
         vm.ToggleLanguageCommand.Execute(null);
         Assert.Equal("多数派の曲名", vm.Tracks[0].Title.Selected!.Value);
         Assert.Equal(1, vm.DetailsPendingCount);
+
+        // Undo restores what the confirmation decided, and nothing that was decided before or after it.
+        vm.AlbumDetailFields.Single(cell => cell.Key == albumTitle).SourceOptions.Single(option => option.Source.Name == "MusicBrainz").Pick.Execute(null);
+        Assert.True(vm.UndoBulkChoicesCommand.CanExecute(null));
+        vm.UndoBulkChoicesCommand.Execute(null);
+        Assert.Null(vm.Tracks[0].Title.Selected);
+        Assert.True(vm.Tracks[0].Title.ReviewRecommended);
+        Assert.Equal("別の歌手", vm.Tracks[0].Artist.Selected!.Value);
+        Assert.Equal("手入力の作曲者", vm.Tracks[0].Composer.ManualValue);
+        Assert.Equal("別のアルバム名", vm.AlbumDetailFields.Single(cell => cell.Key == albumTitle).Selected!.Value);
+        Assert.False(vm.ShowUndoBulkChoices);
+        Assert.False(vm.UndoBulkChoicesCommand.CanExecute(null));
+        Assert.True(vm.ConfirmMajorityCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public async Task BulkChangesAreUndoneOneStepAtATimeAndReturnEarlierPicks()
+    {
+        var vm = await Ready(new Provider());
+        var release = Candidates()[0];
+        var key = new FieldKey(MetadataField.TrackTitle, 1);
+        var label = new FieldKey(MetadataField.Label);
+        MetadataCandidate Supply(string provider, string value) => release with
+        {
+            Id = Guid.NewGuid(), Source = new(provider, "disc", null, DateTimeOffset.UtcNow),
+            Fields = release.Fields.SetItem(key, value).SetItem(label, value)
+        };
+        vm.Candidates.Add(new(Supply(MetadataProviderIds.MusicBrainz, "曲A")) { IsChecked = true });
+        vm.Candidates.Add(new(Supply(PlayerDiscData.ProviderId, "曲B")) { IsChecked = true });
+        Assert.Equal((2, 1), (vm.PendingCount, vm.DetailsPendingCount));
+        Assert.Contains("曲 1・アルバム 1", vm.MetadataReviewSummary, StringComparison.Ordinal);
+        Assert.False(vm.ShowUndoBulkChoices);
+
+        MetadataSourceOption Option(string name) => vm.Tracks[0].Title.SourceOptions.Single(option => option.Source.Name == name);
+        Option("MusicBrainz").Pick.Execute(null);
+        Assert.False(vm.ShowUndoBulkChoices);
+        Option("Player").ApplyColumn.Execute(null);
+        Assert.Equal("曲B", vm.Tracks[0].Title.Selected!.Value);
+        vm.FillByListOrderCommand.Execute(null);
+        Assert.Equal(0, vm.PendingCount);
+
+        vm.UndoBulkChoicesCommand.Execute(null);
+        Assert.Equal(1, vm.DetailsPendingCount);
+        Assert.Equal("曲B", vm.Tracks[0].Title.Selected!.Value);
+        vm.UndoBulkChoicesCommand.Execute(null);
+        Assert.Equal("曲A", vm.Tracks[0].Title.Selected!.Value);
+        Assert.False(vm.UndoBulkChoicesCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public async Task RipDestinationShowsTheFolderAsFarAsItIsKnown()
+    {
+        var vm = await Ready(new Provider());
+        Assert.Equal(vm.Text("DestinationNotSet"), vm.RipDestination);
+        var changes = 0;
+        vm.PropertyChanged += (_, args) => { if (args.PropertyName == nameof(vm.RipDestination)) changes++; };
+        vm.OutputDirectory = @"D:\Music";
+        Assert.True(changes > 0);
+        var release = Candidates()[0];
+        var title = new FieldKey(MetadataField.AlbumTitle);
+        vm.Candidates.Add(new(release with { Fields = release.Fields.SetItem(title, "アルバムA") }) { IsChecked = true });
+        Assert.StartsWith(@"D:\Music", vm.RipDestination, StringComparison.Ordinal);
+        Assert.Contains("アルバムA", vm.RipDestination, StringComparison.Ordinal);
+        vm.Candidates.Add(new(release with
+        {
+            Id = Guid.NewGuid(), Source = new(PlayerDiscData.ProviderId, "player", null, DateTimeOffset.UtcNow),
+            Fields = release.Fields.SetItem(title, "アルバムB")
+        }) { IsChecked = true });
+        Assert.Equal(Path.Combine(@"D:\Music", "…"), vm.RipDestination);
     }
 
     [Fact]

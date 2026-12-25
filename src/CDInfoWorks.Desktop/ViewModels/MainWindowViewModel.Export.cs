@@ -130,6 +130,33 @@ public sealed partial class MainWindowViewModel
         }
         catch (AlbumExportException ex) { return Text("ExportError" + ex.Error); }
     }
+    /// <summary>The folder the next rip goes to, as far as it is known now.</summary>
+    public string RipDestination
+    {
+        get
+        {
+            if (string.IsNullOrWhiteSpace(OutputDirectory)) return Text("DestinationNotSet");
+            if (Tracks.Count == 0) return OutputDirectory;
+            if (IsWavSelected) return Path.Combine(OutputDirectory, "CDInfoWorks-…");
+            // The album folder is named after values that are still to be chosen.
+            if (HasMetadataConflicts) return Path.Combine(OutputDirectory, "…");
+            try
+            {
+                return Path.Combine(OutputDirectory, ExportNaming.AlbumPath(AlbumTemplate, null, SelectedEncodingFormat ?? AudioFormat.Flac,
+                    Tracks.Count, CurrentSelections(), JapaneseGenres, UseFullWidthFileNameCharacters));
+            }
+            catch (AlbumExportException) { return OutputDirectory; }
+        }
+    }
+    public string RipDestinationLabel => Text("OutputDirectoryLabel");
+    public string RipDestinationTip => RipDestination + "\n" + Text("DestinationTip");
+    private void RefreshOutputPreview()
+    {
+        OnPropertyChanged(nameof(TagPreviewText));
+        OnPropertyChanged(nameof(RipDestination));
+        OnPropertyChanged(nameof(RipDestinationTip));
+    }
+
     public string AlbumPathPreview
     {
         get
@@ -219,10 +246,10 @@ public sealed partial class MainWindowViewModel
     partial void OnAlbumTemplateChanged(string value)
     {
         OnPropertyChanged(nameof(AlbumPathPreview));
-        OnPropertyChanged(nameof(TagPreviewText));
+        RefreshOutputPreview();
     }
 
-    partial void OnOutputDirectoryChanged(string value) => OnPropertyChanged(nameof(TagPreviewText));
+    partial void OnOutputDirectoryChanged(string value) => RefreshOutputPreview();
     partial void OnTrackTemplateChanged(string value) => RefreshExportNames();
     partial void OnExportFormatIndexChanged(int value) => RefreshExportNames();
 
@@ -335,13 +362,13 @@ public sealed partial class MainWindowViewModel
                     if (!updatingNames)
                     {
                         nameOverrides[number] = item.FileName;
-                        OnPropertyChanged(nameof(TagPreviewText));
+                        RefreshOutputPreview();
                     }
                 };
                 ExportNames.Add(item);
             }
         }
-        finally { updatingNames = false; OnPropertyChanged(nameof(TagPreviewText)); }
+        finally { updatingNames = false; RefreshOutputPreview(); }
     }
 
     private string SuggestedName(int track, int total, IReadOnlyDictionary<FieldKey, FieldSelection> selections)

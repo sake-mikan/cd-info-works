@@ -291,10 +291,12 @@
       </Grid>
       <Border x:Name="OperationPanel" Background="{DynamicResource StudioStatus}" BorderBrush="{DynamicResource StudioLine}" BorderThickness="1" Padding="8,4" CornerRadius="4">
         <StackPanel Spacing="3">
-          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+          <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
             <TextBlock Text="{Binding Status}" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" />
             <Button Grid.Column="1" x:Name="CancelOperationButton" Classes="studio" Content="{Binding CancelLabel}" Command="{Binding CancelCommand}"
                     IsVisible="{Binding IsBusy}" MinHeight="24" Padding="8,2" VerticalAlignment="Center" />
+            <Button Grid.Column="2" Name="UndoBulkChoicesButton" Classes="studio" Content="{Binding UndoBulkChoicesLabel}" Command="{Binding UndoBulkChoicesCommand}"
+                    IsVisible="{Binding ShowUndoBulkChoices}" ToolTip.Tip="{Binding UndoBulkChoicesTip}" MinHeight="24" Padding="8,2" VerticalAlignment="Center" />
           </Grid>
           <TextBlock Text="{Binding MusicCenterRecycleNotice}" IsVisible="{Binding MusicCenterRecycleNotice.Length}" TextWrapping="Wrap" />
           <TextBlock Text="{Binding PlaybackErrorLabel}" IsVisible="{Binding PlaybackFailed}"
@@ -458,6 +460,14 @@
                               IsEnabled="{Binding CanRememberChoices}" />
                       <TextBlock Text="{Binding ChoicesState}" IsVisible="{Binding ChoicesState.Length}" Classes="secondary" FontSize="11" />
                       <TextBlock Text="{Binding AgreementLegend}" TextWrapping="Wrap" Classes="secondary" FontSize="11" />
+                      <StackPanel Name="CellColorLegend" Orientation="Horizontal" Spacing="6">
+                        <Border Background="{DynamicResource StudioConflict}" BorderBrush="{DynamicResource StudioConflictLine}" BorderThickness="2,0,0,0" Padding="6,1">
+                          <TextBlock Text="{Binding ChoiceRequiredLabel}" Foreground="{DynamicResource StudioConflictText}" FontSize="11" />
+                        </Border>
+                        <Border Background="{DynamicResource StudioSuggested}" BorderBrush="{DynamicResource StudioSuggestedLine}" BorderThickness="2,0,0,0" Padding="6,1">
+                          <TextBlock Text="{Binding ReviewRecommendedLabel}" FontSize="11" />
+                        </Border>
+                      </StackPanel>
                       <ScrollViewer MaxHeight="120" HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding ReviewReasons.Length}">
                         <TextBlock Text="{Binding ReviewReasons}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource StudioWarningText}" />
                       </ScrollViewer>
@@ -635,8 +645,16 @@
       </Grid>
       <Border Background="{DynamicResource StudioSoft}" CornerRadius="4" Padding="8,3">
       <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-        <StackPanel IsVisible="{Binding LastSavedFolder.Length}">
-          <Button Classes="text" Command="{Binding OpenSavedFolderCommand}" ToolTip.Tip="{Binding LastSavedFolder}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left">
+        <StackPanel VerticalAlignment="Center">
+          <Button Name="RipDestinationButton" Classes="text" Click="OpenSavePathSettings" IsEnabled="{Binding IsIdle}" ToolTip.Tip="{Binding RipDestinationTip}"
+                  HorizontalAlignment="Stretch" HorizontalContentAlignment="Left">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="7">
+              <TextBlock Text="{Binding RipDestinationLabel}" />
+              <TextBlock Grid.Column="1" Text="{Binding RipDestination}" TextTrimming="CharacterEllipsis" />
+            </Grid>
+          </Button>
+          <Button Classes="text" Command="{Binding OpenSavedFolderCommand}" ToolTip.Tip="{Binding LastSavedFolder}" IsVisible="{Binding LastSavedFolder.Length}"
+                  HorizontalAlignment="Stretch" HorizontalContentAlignment="Left">
             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="7">
               <TextBlock Text="{Binding SavedPathLabel}" />
               <TextBlock Grid.Column="1" Text="{Binding LastSavedFolder}" TextTrimming="CharacterEllipsis" />

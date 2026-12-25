@@ -31,12 +31,14 @@
         <SelectableTextBlock Text="{Binding Details}" TextWrapping="Wrap" />
       </StackPanel>
     </ScrollViewer>
-    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+    <WrapPanel Grid.Row="2" HorizontalAlignment="Right" ItemSpacing="8" LineSpacing="6">
+      <Button Classes="studio" Content="{Binding UndoBulkChoicesLabel}" Command="{Binding UndoBulkChoicesCommand}"
+              IsVisible="{Binding ShowUndoBulkChoices}" ToolTip.Tip="{Binding UndoBulkChoicesTip}" />
       <Button Classes="studio" Content="{Binding ConfirmMajorityLabel}" Command="{Binding ConfirmMajorityCommand}"
               IsVisible="{Binding ShowConfirmMajority}" ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding ConfirmMajorityTip}" />
       <Button Classes="studio" Content="{Binding FillByListOrderLabel}" Command="{Binding FillByListOrderCommand}"
               IsVisible="{Binding ShowFillByListOrder}" ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding FillByListOrderTip}" />
       <Button Classes="studio" Content="{Binding CloseReviewLabel}" Click="CloseDetails" IsCancel="True" />
-    </StackPanel>
+    </WrapPanel>
   </Grid>
 </Window>

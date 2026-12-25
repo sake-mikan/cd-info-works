@@ -108,7 +108,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
     internal string? AutomaticallyInstalledFfmpeg => FindAutomaticFfmpeg(UseLocalAppDataForFfmpeg);
     internal string? FindAutomaticFfmpeg(bool useLocalAppData) => exporter?.AutomaticEncoder(useLocalAppData);
     internal string? FfmpegDownloadPath(bool useLocalAppData) => exporter?.FfmpegDownloadPath(useLocalAppData);
-    public string EncoderSetupText => encoderSetupState is null || !FormatNeedsFfmpeg || !string.IsNullOrWhiteSpace(FfmpegPath) ? "" : Text(encoderSetupState);
+    public string EncoderSetupText => encoderSetupState is null || !FormatNeedsFfmpeg || !string.IsNullOrWhiteSpace(FfmpegPath) ? "" :
+        FormatText(encoderSetupState, ExportFormats[ExportFormatIndex].Split(" (")[0].Split(" / ")[0]);
     internal void ShowEncoderSetupStatus(string? key)
     {
         encoderSetupState = key;
@@ -277,6 +278,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         SearchCdInfoMasterCommand.NotifyCanExecuteChanged();
         ConfirmMajorityCommand.NotifyCanExecuteChanged();
         FillByListOrderCommand.NotifyCanExecuteChanged();
+        UndoBulkChoicesCommand.NotifyCanExecuteChanged();
         LoadRipCommand.NotifyCanExecuteChanged();
         ExportCommand.NotifyCanExecuteChanged();
         OnPropertyChanged(nameof(CanRip));
