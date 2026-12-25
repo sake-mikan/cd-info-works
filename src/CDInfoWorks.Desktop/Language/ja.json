@@ -287,7 +287,7 @@
     "ChoicesSaveFailed": "このディスクの選択を保存できませんでした。",
     "ApplyManualEdit": "手入力を適用",
     "UndoManualEdit": "手入力を解除",
-    "ApplyToColumn": "全曲で{0}を使う",
+    "ApplyToColumn": "全曲で\n{0}を使う",
     "ManualSource": "手入力",
     "SuggestedValue": "推奨",
     "DifferencesLabel": "差分のみ",

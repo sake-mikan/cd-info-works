@@ -1,7 +1,8 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:vm="using:CDInfoWorks.Desktop.ViewModels"
-                    xmlns:views="using:CDInfoWorks.Desktop.Views">
+                    xmlns:views="using:CDInfoWorks.Desktop.Views"
+                    xmlns:themes="using:CDInfoWorks.Desktop.Themes">
   <DataTemplate x:Key="MetadataEditor" x:DataType="vm:MetadataCellViewModel">
     <StackPanel Width="360" Spacing="7">
       <TextBlock Text="{Binding Label}" FontWeight="SemiBold" TextWrapping="Wrap" />
@@ -13,12 +14,12 @@
               <Grid ColumnDefinitions="*,Auto" ColumnSpacing="5" Margin="0,2">
                 <Button Classes="studio closeOnApply" Command="{Binding Pick}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
                   <StackPanel Spacing="2">
-                    <TextBlock Text="{Binding Source.Name}" Foreground="{Binding Source.Color}" FontSize="11" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding Source.Name}" themes:SourceInk.Source="{Binding Source}" FontSize="11" FontWeight="SemiBold" />
                     <TextBlock Text="{Binding Value}" TextWrapping="Wrap" />
                   </StackPanel>
                 </Button>
                 <Button Grid.Column="1" Classes="text closeOnApply" Command="{Binding ApplyColumn}"
-                        IsVisible="{Binding ShowApplyColumn}" VerticalAlignment="Center" MaxWidth="160">
+                        IsVisible="{Binding ShowApplyColumn}" VerticalAlignment="Center" MaxWidth="200">
                   <TextBlock Text="{Binding ApplyColumnLabel}" TextWrapping="Wrap" />
                 </Button>
               </Grid>
@@ -40,7 +41,7 @@
         <ItemsControl ItemsSource="{Binding SourceMarks}" VerticalAlignment="Center">
           <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
           <ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:MetadataSourceMark">
-            <TextBlock Text="{Binding Symbol}" Foreground="{Binding Source.Color}" ToolTip.Tip="{Binding Source.Name}" FontSize="8" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding Symbol}" themes:SourceInk.Source="{Binding Source}" ToolTip.Tip="{Binding Source.Name}" FontSize="8" VerticalAlignment="Center" />
           </DataTemplate></ItemsControl.ItemTemplate>
         </ItemsControl>
         <TextBlock Grid.Column="1" Text="{Binding Value}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />

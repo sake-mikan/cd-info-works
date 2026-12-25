@@ -133,11 +133,14 @@ public sealed partial class CandidateViewModel(MetadataCandidate candidate) : Ob
 
 public sealed record SourceBadge(string Name, IBrush Color)
 {
-    private static readonly SourceBadge Player = new("Player", Brush.Parse("#126D5D"));
-    private static readonly SourceBadge MusicBrainz = new("MusicBrainz", Brush.Parse("#3C54A2"));
-    private static readonly SourceBadge Freedb = new("freedb 日本語", Brush.Parse("#774783"));
-    private static readonly SourceBadge Master = new("CD Info Master", Brush.Parse("#805419"));
-    private static readonly SourceBadge MusicCenter = new("Music Center for PC", Brush.Parse("#4D5A2B"));
+    /// <summary>Theme resource for this source's name or mark when it is drawn as text.</summary>
+    public string TextResource { get; init; } = "StudioSecondary";
+
+    private static readonly SourceBadge Player = new("Player", Brush.Parse("#126D5D")) { TextResource = "StudioPlayerText" };
+    private static readonly SourceBadge MusicBrainz = new("MusicBrainz", Brush.Parse("#3C54A2")) { TextResource = "StudioMusicBrainzText" };
+    private static readonly SourceBadge Freedb = new("freedb 日本語", Brush.Parse("#774783")) { TextResource = "StudioFreedbText" };
+    private static readonly SourceBadge Master = new("CD Info Master", Brush.Parse("#805419")) { TextResource = "StudioMasterText" };
+    private static readonly SourceBadge MusicCenter = new("Music Center for PC", Brush.Parse("#4D5A2B")) { TextResource = "StudioMusicCenterText" };
     private static readonly SourceBadge Other = new("?", Brush.Parse("#59697E"));
     internal static SourceBadge For(string provider) => provider switch
     {
