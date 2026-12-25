@@ -47,11 +47,14 @@ public sealed class MainWindowLayoutTests
     }
 
     [Theory]
-    [InlineData(-50, 140)] // a long track list keeps its space
-    [InlineData(180, 180)]
-    [InlineData(600, 260)]
-    public void FullTextPaneUsesOnlyTheSpaceTheTrackListLeaves(double unused, double height) =>
-        Assert.Equal(height, Desktop.Views.MainWindow.DetailsHeightFor(unused));
+    [InlineData(500, 520, 140)] // a long track list keeps its space
+    [InlineData(414, 234, 180)]
+    [InlineData(834, 234, 260)]
+    [InlineData(330, 234, 99)] // nine tracks in the default window
+    [InlineData(180, 234, 60)] // a short window
+    [InlineData(100, 234, 60)]
+    public void FullTextPaneUsesOnlyTheSpaceTheTrackListLeaves(double available, double rows, double height) =>
+        Assert.Equal(height, Desktop.Views.MainWindow.DetailsHeightFor(available, rows));
 
     [Fact]
     public void DriveShortNameLeavesOutTheVendor()

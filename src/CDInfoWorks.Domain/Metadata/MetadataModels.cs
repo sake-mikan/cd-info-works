@@ -44,6 +44,26 @@ public sealed class ConfirmedMetadata
         Fields = draft.Selections;
     }
 
+    private ConfirmedMetadata(ConfirmedMetadata source, ImmutableDictionary<FieldKey, FieldSelection> fields)
+    {
+        ConfirmationId = source.ConfirmationId;
+        ConfirmedAt = source.ConfirmedAt;
+        Candidates = source.Candidates;
+        Fields = fields;
+    }
+
+    /// <summary>
+    /// The confirmed values as they are written to files. Each value was checked against its source first, so the
+    /// spelling can follow the user's settings here. Values the user typed are never changed.
+    /// </summary>
+    public ConfirmedMetadata WithSavedSpelling(Func<FieldKey, string, string> spell) =>
+        new(this, SavedSpelling(Fields, spell));
+
+    public static ImmutableDictionary<FieldKey, FieldSelection> SavedSpelling(
+        ImmutableDictionary<FieldKey, FieldSelection> fields, Func<FieldKey, string, string> spell) =>
+        fields.SetItems(fields.Where(pair => pair.Value.Origin == ValueOrigin.Provider)
+            .Select(pair => KeyValuePair.Create(pair.Key, pair.Value with { Value = spell(pair.Key, pair.Value.Value) })));
+
     public static ConfirmedMetadata Confirm(MetadataDraft draft, bool userConfirmed, DateTimeOffset confirmedAt)
     {
         ArgumentNullException.ThrowIfNull(draft);

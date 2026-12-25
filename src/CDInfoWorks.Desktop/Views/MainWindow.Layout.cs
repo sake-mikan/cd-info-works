@@ -10,7 +10,7 @@ namespace CDInfoWorks.Desktop.Views;
 
 public partial class MainWindow
 {
-    private const double DefaultCandidateShare = 0.22, DefaultCoverWidth = 218, DefaultDetailsHeight = 140, MaxDefaultDetailsHeight = 260, MinDetailsHeight = 60;
+    private const double DefaultCandidateShare = 0.22, DefaultCoverWidth = 218, DefaultDetailsHeight = 140, MaxDefaultDetailsHeight = 260, MinDetailsHeight = 60, MinListHeight = 56;
     private MainWindowViewModel? layoutModel;
     private WindowLayout? savedLayout;
 
@@ -24,6 +24,7 @@ public partial class MainWindow
             splitter.KeyUp += (_, _) => CapturePaneSizes(details);
         }
         this.FindControl<Grid>("TrackPane")!.SizeChanged += (_, e) => { if (e.HeightChanged) ApplyLayout(); };
+        this.FindControl<ToolbarPanel>("MetadataToolbar")!.SizeChanged += (_, e) => { if (e.HeightChanged) ApplyLayout(); };
         // The cells are buttons and keep the press to themselves, so select their row here.
         var list = this.FindControl<ListBox>("TrackList")!;
         list.AddHandler(PointerPressedEvent, SelectTrackRow, RoutingStrategies.Tunnel);
@@ -65,13 +66,16 @@ public partial class MainWindow
         panes[4].Width = new GridLength(Math.Clamp(layout?.CoverWidth ?? DefaultCoverWidth, panes[4].MinWidth, panes[4].MaxWidth));
 
         var shown = layoutModel?.HasComparisons == true;
-        var open = shown && layoutModel!.TrackDetailsOpen;
+        // In the smallest windows the list comes first: the full text, then its heading, make room for it.
+        var pane = this.FindControl<Grid>("TrackPane")!.Bounds.Height;
+        var available = pane > 0 ? AvailableForRows(pane) : double.PositiveInfinity;
+        var open = shown && layoutModel!.TrackDetailsOpen && available >= MinListHeight + MinDetailsHeight;
         var rows = this.FindControl<Grid>("TrackPane")!.RowDefinitions;
-        rows[3].MinHeight = open ? 56 : 0;
+        rows[3].MinHeight = open ? MinListHeight : 0;
         rows[5].MinHeight = open ? MinDetailsHeight : 0;
         rows[5].Height = open ? new GridLength(Math.Clamp(layout?.DetailsHeight ?? AutomaticDetailsHeight(), MinDetailsHeight, 1000)) : GridLength.Auto;
         this.FindControl<GridSplitter>("DetailsSplitter")!.IsVisible = open;
-        this.FindControl<Border>("TrackDetailsPane")!.IsVisible = shown;
+        this.FindControl<Border>("TrackDetailsPane")!.IsVisible = shown && available >= MinListHeight;
         this.FindControl<ScrollViewer>("TrackDetailsBody")!.IsVisible = open;
     }
 
@@ -79,11 +83,20 @@ public partial class MainWindow
     private double AutomaticDetailsHeight()
     {
         var pane = this.FindControl<Grid>("TrackPane")!;
-        const double headersAndSplitter = 130, rowHeight = 26;
-        return DetailsHeightFor(pane.Bounds.Height - headersAndSplitter - (layoutModel?.VisibleTracks.Count() ?? 0) * rowHeight);
+        const double rowHeight = 26;
+        return DetailsHeightFor(AvailableForRows(pane.Bounds.Height), (layoutModel?.VisibleTracks.Count() ?? 0) * rowHeight);
     }
 
-    internal static double DetailsHeightFor(double unusedHeight) => Math.Clamp(unusedHeight, DefaultDetailsHeight, MaxDefaultDetailsHeight);
+    /// <summary>What the headings, the splitter and a wrapped toolbar leave for the track list and the full text.</summary>
+    private double AvailableForRows(double paneHeight)
+    {
+        const double headersAndSplitter = 130, oneLineToolbar = 32;
+        return paneHeight - headersAndSplitter - Math.Max(0, this.FindControl<ToolbarPanel>("MetadataToolbar")!.Bounds.Height - oneLineToolbar);
+    }
+
+    /// <summary>In a short window the track list keeps the larger part.</summary>
+    internal static double DetailsHeightFor(double available, double rows) =>
+        Math.Clamp(available - rows, Math.Clamp(available * 0.3, MinDetailsHeight, DefaultDetailsHeight), MaxDefaultDetailsHeight);
 
     private void RestoreTrackWidths()
     {

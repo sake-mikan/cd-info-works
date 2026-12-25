@@ -85,7 +85,14 @@
               <TextBlock Text="{Binding GenrePriorityLabel}" />
               <ComboBox ItemsSource="{Binding FieldPriorities}" SelectedIndex="{Binding GenrePriority}" />
             </StackPanel>
-            <Button Classes="studio" Content="{Binding ManageChoicesLabel}" Click="ManageChoices" />
+            <TextBlock Text="{Binding VoiceCreditHeading}" FontWeight="SemiBold" Margin="0,7,0,0" />
+            <CheckBox x:Name="IgnoreVoiceCreditSetting" IsChecked="{Binding IgnoreVoiceCredit}">
+              <TextBlock Text="{Binding VoiceCreditIgnoreLabel}" TextWrapping="Wrap" />
+            </CheckBox>
+            <TextBlock Text="{Binding VoiceCreditSavingLabel}" />
+            <ComboBox x:Name="VoiceCreditSavingSetting" ItemsSource="{Binding VoiceCreditSavings}" SelectedIndex="{Binding VoiceCreditSavingIndex}" />
+            <TextBlock Text="{Binding VoiceCreditHint}" TextWrapping="Wrap" Classes="secondary" />
+            <Button Classes="studio" Content="{Binding ManageChoicesLabel}" Click="ManageChoices" Margin="0,7,0,0" />
           </StackPanel>
         </ScrollViewer>
       </TabItem>

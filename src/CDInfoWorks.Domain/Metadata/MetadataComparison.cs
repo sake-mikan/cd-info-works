@@ -17,7 +17,7 @@ public static class MetadataComparison
 
     public static string Key(MetadataField field, string value) => Key(field, value, ignoreNameOrder: true);
 
-    public static string Key(MetadataField field, string value, bool ignoreNameOrder)
+    public static string Key(MetadataField field, string value, bool ignoreNameOrder, bool ignoreVoiceCredit = false)
     {
         if (GenreNames.IsGenre(field)) return GenreNames.ComparisonKey(value);
         var normalized = value.Normalize(NormalizationForm.FormKC)
@@ -25,6 +25,7 @@ public static class MetadataComparison
             .Replace('“', '"').Replace('”', '"');
         if (field is MetadataField.CatalogNumber or MetadataField.Isrc or MetadataField.Barcode)
             return string.Concat(normalized.Where(c => !char.IsWhiteSpace(c) && c != '-')).ToUpperInvariant();
+        if (ignoreVoiceCredit && VoiceCredit.AppliesTo(field)) normalized = VoiceCredit.Remove(normalized);
         if (IsNameList(field))
         {
             var names = NameSeparator.Split(normalized).Select(Words).Where(name => name.Length > 0);

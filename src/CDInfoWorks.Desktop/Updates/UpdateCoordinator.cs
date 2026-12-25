@@ -20,6 +20,7 @@ internal sealed class UpdateCoordinator(AppUpdateClient client, MainWindow windo
 #endif
     internal static Version Current { get; } = typeof(UpdateCoordinator).Assembly.GetName().Version is { } version
         ? new Version(version.Major, version.Minor, Math.Max(0, version.Build)) : new Version(0, 0, 0);
+    private static readonly TimeSpan IdleTimeout = TimeSpan.FromSeconds(20);
     private bool active;
 
     /// <summary>Quietly checks at most once a day. Only a newer release that was not skipped is shown.</summary>
@@ -109,7 +110,10 @@ internal sealed class UpdateCoordinator(AppUpdateClient client, MainWindow windo
             await SaveForManualInstallAsync(download);
             return;
         }
-        if (vm.IsBusy)
+        // At startup the disc in the drive is still being looked up; that ends by itself, unlike a rip.
+        var idle = await BecomesTrueAsync(() => !vm.IsBusy, IdleTimeout, token);
+        if (token.IsCancellationRequested) return;
+        if (!idle)
         {
             await UpdateDialog.ShowMessageAsync(window, vm, vm.Text("UpdateBusy"));
             return;
@@ -125,6 +129,17 @@ internal sealed class UpdateCoordinator(AppUpdateClient client, MainWindow windo
             return;
         }
         shutdown();
+    }
+
+    internal static async Task<bool> BecomesTrueAsync(Func<bool> condition, TimeSpan timeout, CancellationToken token)
+    {
+        var started = Stopwatch.GetTimestamp();
+        while (!condition())
+        {
+            if (token.IsCancellationRequested || Stopwatch.GetElapsedTime(started) >= timeout) return false;
+            await Task.Delay(TimeSpan.FromMilliseconds(200), CancellationToken.None);
+        }
+        return true;
     }
 
     private async Task SaveForManualInstallAsync(DownloadedUpdate download)

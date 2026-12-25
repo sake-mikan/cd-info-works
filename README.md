@@ -8,7 +8,7 @@ CD Info Worksは、音楽CDの取り込み・再生、読み取り結果の照�
 - **複数の取得元から集めた曲情報**を見比べて、曲名やクレジットを項目ごとに選べます。
 - **FLAC、ALAC、MP3、AAC-LC、WAV、WMA**で保存でき、WAVまたはFLACのCUEイメージも作成できます。
 - **保存済みの音楽ファイル**のタグやジャケットを、音声を再エンコードせずに編集できます。
-- **日本語・英語の画面**に対応し、翻訳ファイルも追加できます。
+- **14の表示言語**に対応し、翻訳ファイルも追加できます。
 
 ## ダウンロードと動作環境
 
@@ -19,13 +19,13 @@ CD Info Worksは、音楽CDの取り込み・再生、読み取り結果の照�
 
 同じページの `.sha256` でSHA-256を照合できます。インストーラーにはコード署名がないため、初回は Microsoft Defender SmartScreen の確認が出ることがあります（「詳細情報」→「実行」）。
 
-- Windows 11 x64。.NETランタイムは配布ZIPに同梱しています。
+- Windows 11 x64。.NETランタイムは配布ファイルに同梱しています。
 - 音楽CDの取り込み・再生には光学ドライブが必要です。
 - 曲情報やジャケット、FFmpegの自動取得にはインターネット接続を使います。AccurateRip照合とドライブ補正値の取得でも通信します。
 
 ## 使い始めるには
 
-1. 配布ZIPをすべて展開し、`CD Info Works.exe` を開きます。
+1. インストーラーで入れた場合は、スタートメニューから「CD Info Works」を開きます。ZIPの場合は、すべて展開して `CD Info Works.exe` を開きます。
 2. 音楽CDを挿入します。CD情報が表示されないときは、ドライブを選んで「CD情報を読み取る」を押します。
 3. 候補が見つかったら、候補リストで使う取得元にチェックを入れます。項目ごとの表記は、曲一覧や「アルバム詳細」で選べます。「ファイル名・タグの確認」で保存内容を確認できます。
 4. 保存形式を選び、「リッピング開始」を押します。初回に指定した保存先は次回も使えます。
@@ -92,7 +92,7 @@ Music Center for PCのタグを使って取り込んだあと、元の音声フ�
 ### 曲情報とジャケット
 
 - **取得元の比較**。MusicBrainz、freedb 日本語、CD Info Masterの検索と、Player 2.4・Music Center for PCのローカルデータの読み込みに対応します。CD Info MasterではTOC一致を優先し、JAN・規格品番や曲数・曲順・曲長でも探せます。
-- **項目ごとの選択と手入力**。曲名、アーティスト、作詞・作曲・編曲、ジャンル、発売情報、ソート用の読みを確認できます。「差分のみ」で値が異なる項目に絞り、同じ取得元を全曲に適用したり、多数決・優先順位の提案を使ったりできます。「候補リストの順で一括確定」は、まだ選んでいない項目を候補リストの上にある取得元から順に埋めます（例：Music Center のタグにない作曲者を MusicBrainz から、それにもない項目を CD Info Master から）。まとめて決めた値は「一括変更を元に戻す」で取り消せます。選択履歴はCDごとに保存できます。日本語設定では、対応するジャンル名を日本語で表示・保存します。
+- **項目ごとの選択と手入力**。曲名、アーティスト、作詞・作曲・編曲、ジャンル、発売情報、ソート用の読みを確認できます。「差分のみ」で値が異なる項目に絞り、同じ取得元を全曲に適用したり、多数決・優先順位の提案を使ったりできます。「候補リストの順で一括確定」は、まだ選んでいない項目を候補リストの上にある取得元から順に埋めます（例：Music Center のタグにない作曲者を MusicBrainz から、それにもない項目を CD Info Master から）。まとめて決めた値は「一括変更を元に戻す」で取り消せます。声優名の「CV.」は、有無を区別せずに照合し、保存するときは付けません（「設定」→「CDDB設定」で変えられます）。選択履歴はCDごとに保存できます。日本語設定では、対応するジャンル名を日本語で表示・保存します。
 - **曲情報の送信**。確認した曲情報を、MusicBrainz（入力済みの登録画面をブラウザーで開く）、freedb 日本語、CD Info Master（運営者の確認後に反映）に送れます。送る内容は送信前にすべて画面に表示します。
 - **ジャケット表示と埋め込み**。Cover Art Archiveの画像やMusic Center for PCの埋め込み画像をプレビューし、音楽ファイルへ埋め込めます。ブラウザーでの画像検索、JPEG／PNGの選択、ドラッグ＆ドロップ、クリップボードからの貼り付けにも対応します。
 
@@ -160,6 +160,8 @@ macOSやLinuxへの対応を検討しています。
 ## English summary
 
 CD Info Works is a standalone audio CD ripper, player, and tag editor for Windows 11 x64, maintained by the CD Info Master Project. It supports independent Test & Copy, PCM SHA-256 checksums, and side-by-side metadata comparison. Sources include MusicBrainz, Japanese freedb, locally saved Player 2.4 data, and the optional CD Info Master service. You can also import tags and embedded artwork from files ripped with Music Center for PC.
+
+Download the installer (`-setup.exe`, no administrator rights needed) or the ZIP from [GitHub Releases](https://github.com/sake-mikan/cd-info-works/releases/latest). The interface is available in 14 languages, including English; change it under **Settings → General**.
 
 From version 1.2.0 you can contribute the metadata you reviewed back, from the **Metadata** menu. Everything sent is shown first.
 

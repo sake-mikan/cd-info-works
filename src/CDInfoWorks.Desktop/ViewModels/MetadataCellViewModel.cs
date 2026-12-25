@@ -57,6 +57,7 @@ public sealed partial class MetadataCellViewModel : ObservableObject
     private readonly bool japaneseGenres;
     private readonly bool consensus;
     private readonly string emptyExplanation;
+    private readonly Func<string, string> savedSpelling;
     [ObservableProperty] private MetadataChoice? selected;
     [ObservableProperty] private string? manualValue;
     [ObservableProperty, NotifyCanExecuteChangedFor(nameof(ApplyEditCommand))] private string editText;
@@ -66,8 +67,9 @@ public sealed partial class MetadataCellViewModel : ObservableObject
         MetadataChoice[] options, MetadataChoice[] choices, MetadataChoice? selection, MetadataChoice? suggestion, string? manual,
         string applyEditLabel, string undoEditLabel, Func<string, string> applyColumnLabel, string manualLabel, string suggestedLabel,
         Action<MetadataChoice> applyColumn, Func<string, string> comparisonKey, bool japaneseGenres, bool consensus,
-        string emptyExplanation)
+        string emptyExplanation, Func<string, string>? savedSpelling = null)
     {
+        this.savedSpelling = savedSpelling ?? (value => value);
         Key = key;
         Label = label;
         this.fallback = fallback;
@@ -84,7 +86,7 @@ public sealed partial class MetadataCellViewModel : ObservableObject
         Recommendation = suggestion;
         selected = selection;
         manualValue = manual;
-        editText = Present(manual ?? selection?.Value ?? suggestion?.Value ?? "");
+        editText = manual is not null ? Present(manual) : Saved((selection ?? suggestion)?.Value ?? "");
         manualBadge = new(manualLabel, ManualColor);
         SourceOptions = choices.Select(c => new MetadataSourceOption(c.Sources[0], c.Value.Length == 0 ? "—" : Present(c.Value),
             c.Record + (c.Value.Length > 0 ? "\n" + c.Value : ""),
@@ -122,7 +124,7 @@ public sealed partial class MetadataCellViewModel : ObservableObject
     internal MetadataChoice? AppliedChoice => Selected ?? (consensus ? Recommendation : null);
     public bool IsEmpty => !IsManual && Selected is null && Recommendation is null && !NeedsChoice && fallback is "—" or "…";
     public string Value => ManualValue is { } manual ? Present(manual) :
-        Selected?.Display ?? Recommendation?.Display ?? (NeedsChoice ? Watermark : fallback);
+        (Selected ?? Recommendation) is { } choice ? savedSpelling(choice.Display) : (NeedsChoice ? Watermark : fallback);
     public IReadOnlyList<SourceBadge> Badges => IsManual ? [manualBadge] : (Selected ?? Recommendation) is { } choice
         ? Options.FirstOrDefault(option => comparisonKey(option.Value) == comparisonKey(choice.Value))?.Sources ?? choice.Sources : [];
     public IReadOnlyList<MetadataSourceMark> SourceMarks
@@ -157,7 +159,7 @@ public sealed partial class MetadataCellViewModel : ObservableObject
     internal void Choose(MetadataChoice choice)
     {
         ManualValue = null;
-        EditText = Present(choice.Value);
+        EditText = Saved(choice.Value);
         Selected = choice;
     }
 
@@ -175,9 +177,11 @@ public sealed partial class MetadataCellViewModel : ObservableObject
     private void UndoEdit()
     {
         ManualValue = null;
-        EditText = Present(Selected?.Value ?? Recommendation?.Value ?? "");
+        EditText = Saved((Selected ?? Recommendation)?.Value ?? "");
     }
 
+    /// <summary>A source's value as it will be saved.</summary>
+    private string Saved(string value) => savedSpelling(Present(value));
     private string Present(string value) => GenreNames.ForField(Key.Field, value, japaneseGenres);
 
     partial void OnSelectedChanged(MetadataChoice? value) => RefreshDisplay();

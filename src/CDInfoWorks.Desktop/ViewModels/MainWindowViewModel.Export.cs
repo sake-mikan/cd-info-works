@@ -206,6 +206,8 @@ public sealed partial class MainWindowViewModel
         CreditPriority = settings.CreditPriority;
         GenrePriority = settings.GenrePriority;
         SuggestionOrder = settings.SuggestionOrder;
+        IgnoreVoiceCredit = settings.IgnoreVoiceCredit;
+        VoiceCreditSaving = settings.VoiceCreditSaving;
         SuggestMetadata = settings.SuggestMetadata;
         PlayCompletionSound = settings.PlayCompletionSound;
         EjectAfterRip = settings.EjectAfterRip;
@@ -391,7 +393,9 @@ public sealed partial class MainWindowViewModel
     private Task SaveExportAsync(int[] tracks, RipResult? rip, CdDrive? drive)
     {
         var disc = toc!;
+        var chosen = ChosenSelections();
         var selections = CurrentSelections();
+        var spelling = SavedSpelling();
         var candidates = comparedCandidates.ToImmutableArray();
         var cueImage = DesktopSettings.IsCueFormat(ExportFormatIndex);
         var imported = drive is not null && !cueImage ? SelectedMusicCenterImport(candidates) : null;
@@ -444,7 +448,7 @@ public sealed partial class MainWindowViewModel
                 if (folder is null) return;
 
                 var metadata = selections.Count == 0 ? null :
-                    new MetadataConfirmationService(TimeProvider.System).Confirm(new(candidates, selections), true);
+                    new MetadataConfirmationService(TimeProvider.System).Confirm(new(candidates, chosen), true).WithSavedSpelling(spelling);
                 var request = new AlbumExportOptions(metadata, format, folder, names, FfmpegPath, IncludeCover)
                     { AlbumTemplate = AlbumTemplate, ChosenCover = chosenCover, Encoding = encoding, SourceToc = disc, AutoVerify = AutoVerify,
                         LamePath = LamePath, SaveAlbumLogs = SaveAlbumLogs, JapaneseGenres = JapaneseGenres,

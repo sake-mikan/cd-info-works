@@ -1,5 +1,6 @@
 using System.Text.Json;
 using CDInfoWorks.Domain.Encoding;
+using CDInfoWorks.Domain.Metadata;
 using CDInfoWorks.Infrastructure.Exporting;
 
 namespace CDInfoWorks.Desktop.Settings;
@@ -60,6 +61,9 @@ internal sealed record DesktopSettings
     public int CreditPriority { get; init; } = RecommendedFieldPriority;
     public int GenrePriority { get; init; } = RecommendedFieldPriority;
     public int SuggestionOrder { get; init; }
+    /// <summary>Compares "Character (CV.Actor)" and "Character (Actor)" as the same artist.</summary>
+    public bool IgnoreVoiceCredit { get; init; } = true;
+    public VoiceCreditSaving VoiceCreditSaving { get; init; } = VoiceCreditSaving.Remove;
     public string? Language { get; init; }
     public string Theme { get; init; } = DesktopThemes.ClassicBlue;
     public bool PlayCompletionSound { get; init; }
@@ -92,6 +96,7 @@ internal sealed class DesktopSettingsStore(string path)
                     CreditPriority = Math.Clamp(settings.CreditPriority, 0, DesktopSettings.RecommendedFieldPriority),
                     GenrePriority = Math.Clamp(settings.GenrePriority, 0, DesktopSettings.RecommendedFieldPriority),
                     SuggestionOrder = Math.Clamp(settings.SuggestionOrder, 0, 2),
+                    VoiceCreditSaving = Enum.IsDefined(settings.VoiceCreditSaving) ? settings.VoiceCreditSaving : VoiceCreditSaving.Remove,
                     Encoding = settings.Encoding?.IsValid() == true ? settings.Encoding : AudioEncodingOptions.Default
                 };
         }

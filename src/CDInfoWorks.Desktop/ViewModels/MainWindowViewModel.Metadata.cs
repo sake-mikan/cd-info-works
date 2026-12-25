@@ -22,6 +22,7 @@ public sealed partial class MainWindowViewModel
         {
             toc = disc, DiscId = DiscIdentifiers.MusicBrainz(disc), ChoicesStore = ChoicesStore, SuggestMetadata = SuggestMetadata,
             SourcePriority = SourcePriority, CreditPriority = CreditPriority, GenrePriority = GenrePriority, SuggestionOrder = SuggestionOrder,
+            IgnoreVoiceCredit = IgnoreVoiceCredit, VoiceCreditSaving = VoiceCreditSaving,
             ReadSavedPlayerMetadata = ReadSavedPlayerMetadata, AutoLookupCdInfoMaster = AutoLookupCdInfoMaster
         };
         review.SetLanguage(Language);
@@ -79,6 +80,9 @@ public sealed partial class MainWindowViewModel
     internal int CreditPriority { get; set; } = DesktopSettings.RecommendedFieldPriority;
     internal int GenrePriority { get; set; } = DesktopSettings.RecommendedFieldPriority;
     internal int SuggestionOrder { get; set; }
+    internal bool IgnoreVoiceCredit { get; set; } = true;
+    internal VoiceCreditSaving VoiceCreditSaving { get; set; } = VoiceCreditSaving.Remove;
+    private IReadOnlyDictionary<string, bool> voiceActors = new Dictionary<string, bool>();
     internal static readonly int[][] SourceOrders = [[0, 1, 2], [1, 2, 0], [2, 0, 1], [0, 2, 1], [1, 0, 2], [2, 1, 0]];
     private bool syncingCandidates;
     private bool updatingCandidates;
@@ -381,10 +385,26 @@ public sealed partial class MainWindowViewModel
             {
                 if (cell.IsManual || (grouped ? !cell.GroupedGenre : cell.Key.Field != field.Field || cell.Key.TrackNumber is null)) continue;
                 var choices = cell.SourceChoices.Where(choice => choice.Provider == provider && choice.Value.Length > 0)
-                    .DistinctBy(choice => MetadataComparison.Key(cell.Key.Field, choice.Value)).Take(2).ToArray();
+                    .DistinctBy(choice => ComparisonKey(cell.Key.Field, choice.Value)).Take(2).ToArray();
                 if (choices.Length == 1) cell.Choose(choices[0]);
             }
         });
+    }
+
+    private string ComparisonKey(MetadataField field, string value) =>
+        MetadataComparison.Key(field, value, ignoreNameOrder: true, IgnoreVoiceCredit);
+
+    /// <summary>How a source's value is written to tags and file names, as chosen in the settings.</summary>
+    private Func<FieldKey, string, string> SavedSpelling()
+    {
+        var actors = voiceActors;
+        var saving = VoiceCreditSaving;
+        return (key, value) => !VoiceCredit.AppliesTo(key.Field) ? value : saving switch
+        {
+            VoiceCreditSaving.Add => VoiceCredit.Add(value, actors),
+            VoiceCreditSaving.Remove => VoiceCredit.Remove(value),
+            _ => value
+        };
     }
 
     private void RebuildMetadata()
@@ -394,6 +414,8 @@ public sealed partial class MainWindowViewModel
         var oldCover = CoverSource?.Id;
         var checkedRows = Candidates.Where(row => row.IsChecked).ToArray();
         comparedCandidates = checkedRows.Select(row => row.Comparable).ToArray();
+        // Unchecked candidates count too: they are only evidence of who is a voice actor.
+        voiceActors = VoiceCredit.Actors(Candidates.Select(row => row.Comparable));
         var primary = checkedRows.FirstOrDefault();
         var primaryChanged = !ReferenceEquals(primary, SelectedCandidate);
         syncingCandidates = true;
@@ -412,7 +434,8 @@ public sealed partial class MainWindowViewModel
                     other.Value.StartsWith(entry.Value + "-", StringComparison.Ordinal))).ToArray();
             string Display(string value, bool forOption = false) => field == MetadataField.TrackLength
                 ? FormatDuration(value, precise: forOption) : GenreNames.ForField(field, value, JapaneseGenres);
-            string ComparisonKey(string value) => MetadataComparison.Key(field, value);
+            string ComparisonKey(string value) => this.ComparisonKey(field, value);
+            var spelling = SavedSpelling();
             var sourceChoices = comparedCandidates.Select(candidate => (Candidate: candidate, Value: candidate.Fields.GetValueOrDefault(key)))
                 .Select(entry => new MetadataChoice(string.IsNullOrWhiteSpace(entry.Value) ? "" : entry.Value,
                 $"{Display(entry.Value ?? "", forOption: true)} · {ProviderName(entry.Candidate.Source.ProviderId)}", entry.Candidate.Id)
@@ -458,7 +481,8 @@ public sealed partial class MainWindowViewModel
                 Text("ApplyManualEdit"), Text("UndoManualEdit"), source => FormatText("ApplyToColumn", source), Text("ManualSource"),
                 Text(consensus ? "ReviewRecommended" : "SuggestedValue"),
                 choice => ApplySourceToColumn(key, choice.Provider), ComparisonKey, JapaneseGenres, consensus,
-                Text(comparedCandidates.Count == 0 ? "LookupNotStarted" : "NoSelectedSourceValue"));
+                Text(comparedCandidates.Count == 0 ? "LookupNotStarted" : "NoSelectedSourceValue"),
+                value => spelling(key, value));
             cell.SetDifferenceFilter(OnlyDifferences);
             cells[key] = cell;
             cell.PropertyChanged += (_, args) =>
@@ -557,7 +581,12 @@ public sealed partial class MainWindowViewModel
         RefreshExportNames();
     }
 
-    private ImmutableDictionary<FieldKey, FieldSelection> CurrentSelections() => cells
+    /// <summary>The chosen values as they are written to tags and file names.</summary>
+    private ImmutableDictionary<FieldKey, FieldSelection> CurrentSelections() =>
+        ConfirmedMetadata.SavedSpelling(ChosenSelections(), SavedSpelling());
+
+    /// <summary>The chosen values exactly as their sources wrote them.</summary>
+    private ImmutableDictionary<FieldKey, FieldSelection> ChosenSelections() => cells
         .Where(pair => pair.Value.ManualValue is not null || pair.Value.AppliedChoice is not null)
         .ToImmutableDictionary(pair => pair.Key, pair =>
         {
@@ -574,7 +603,8 @@ public sealed partial class MainWindowViewModel
     internal bool MusicBrainzKnowsDisc => Candidates.Any(row => row.Candidate.Source.ProviderId == MetadataProviderIds.MusicBrainz &&
         row.Candidate.MatchKind == MetadataMatchKind.ExactDiscId);
 
-    /// <summary>The values currently shown to the user: their own edits first, otherwise the applied choice.</summary>
+    /// <summary>The values currently shown to the user: their own edits first, otherwise the applied choice.
+    /// The "CV." saving setting is for the user's own files, so a submission keeps the source's spelling.</summary>
     internal IReadOnlyDictionary<FieldKey, string> SubmissionValues() => cells
         .Select(pair => (pair.Key, Value: pair.Value.ManualValue ?? pair.Value.AppliedChoice?.Value))
         .Where(pair => !string.IsNullOrWhiteSpace(pair.Value))

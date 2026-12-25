@@ -426,7 +426,8 @@ public sealed partial class FfmpegAlbumExporter(CoverArtArchive artwork, FfmpegS
             if (selected.Origin == ValueOrigin.User) { Add(tag, selected.Value); return; }
             var original = candidates.FirstOrDefault(candidate => candidate.Id == selected.CandidateId)?.Fields.GetValueOrDefault(new(name, number));
             if (original is not null && Get(name, number) is { } applied &&
-                MetadataComparison.Key(name, original, ignoreNameOrder: false) == MetadataComparison.Key(name, applied, ignoreNameOrder: false))
+                MetadataComparison.Key(name, original, ignoreNameOrder: false, ignoreVoiceCredit: true) ==
+                MetadataComparison.Key(name, applied, ignoreNameOrder: false, ignoreVoiceCredit: true))
                 Add(tag, selected.Value); // A reading only fits the names in the order it was written for.
         }
     }

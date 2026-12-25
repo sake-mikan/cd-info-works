@@ -4,7 +4,7 @@
         xmlns:views="using:CDInfoWorks.Desktop.Views"
         xmlns:discs="clr-namespace:CDInfoWorks.Domain.Discs;assembly=CDInfoWorks.Domain"
         x:Class="CDInfoWorks.Desktop.Views.MainWindow" x:DataType="vm:MainWindowViewModel"
-        Title="{Binding Title}" Icon="/Assets/CDInfoWorks.ico" Width="1400" Height="800" MinWidth="1060" MinHeight="640"
+        Title="{Binding Title}" Icon="/Assets/CDInfoWorks.ico" Width="1400" Height="800" MinWidth="1060" MinHeight="700"
         Background="{DynamicResource StudioBackground}">
   <Window.Resources>
     <ResourceDictionary>
@@ -137,7 +137,7 @@
           <TextBlock Text="{Binding Heading}" FontSize="24" Foreground="White" VerticalAlignment="Center" />
           <TextBlock Text="{Binding VersionLabel}" Foreground="#DAE9FA" VerticalAlignment="Center" />
         </StackPanel>
-        <Grid Grid.Column="1" x:Name="PlaybackControls" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="9" VerticalAlignment="Center">
+        <Grid Grid.Column="1" x:Name="PlaybackControls" Margin="16,0,0,0" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="9" VerticalAlignment="Center">
           <Grid.Resources>
             <GridLength x:Key="SliderPreContentMargin">6</GridLength>
             <GridLength x:Key="SliderPostContentMargin">6</GridLength>
@@ -428,7 +428,7 @@
               </StackPanel>
             </Grid>
           </Border>
-          <Grid Grid.Row="1" Name="MetadataToolbar" Margin="8,2" ColumnDefinitions="*,Auto" ColumnSpacing="6" IsVisible="{Binding HasComparisons}">
+          <views:ToolbarPanel Grid.Row="1" x:Name="MetadataToolbar" Margin="8,2" IsVisible="{Binding HasComparisons}">
             <TextBlock Text="{Binding MetadataReviewSummary}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"
                        FontSize="12" VerticalAlignment="Center" IsVisible="{Binding !HasReviewItems}"
                        ToolTip.Tip="{Binding MetadataReviewSummary}" />
@@ -438,47 +438,45 @@
               <TextBlock Text="{Binding MetadataReviewSummary}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"
                          Classes.tocWarning="{Binding HasMetadataConflicts}" FontSize="12" TextDecorations="Underline" />
             </Button>
-            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
-              <CheckBox Content="{Binding DifferencesLabel}" IsChecked="{Binding OnlyDifferences, Mode=TwoWay}"
-                        ToolTip.Tip="{Binding DifferencesHint}" />
-              <Button Name="ConfirmMajorityButton" Classes="studio" Content="{Binding ConfirmMajorityLabel}" Command="{Binding ConfirmMajorityCommand}"
-                      IsVisible="{Binding ShowConfirmMajority}" ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding ConfirmMajorityTip}" />
-              <Button Name="FillByListOrderButton" Classes="studio" Content="{Binding FillByListOrderLabel}" Command="{Binding FillByListOrderCommand}"
-                      IsVisible="{Binding ShowFillByListOrder}" ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding FillByListOrderTip}" />
-              <Button Name="ReviewButton" Classes="studio" Content="{Binding NextReviewLabel}" IsEnabled="{Binding HasReviewItems}" Click="NextMetadataReview">
-                  <Button.Flyout><views:MetadataEditorFlyout>
-                    <StackPanel Spacing="6">
-                      <ContentControl Content="{Binding ReviewCell}" ContentTemplate="{StaticResource MetadataEditor}" />
-                      <Button Classes="text" Content="{Binding NextFieldLabel}" Click="NextMetadataReview" IsEnabled="{Binding HasReviewItems}" />
+            <CheckBox VerticalAlignment="Center" Content="{Binding DifferencesLabel}" IsChecked="{Binding OnlyDifferences, Mode=TwoWay}"
+                      ToolTip.Tip="{Binding DifferencesHint}" />
+            <Button VerticalAlignment="Center" Name="ConfirmMajorityButton" Classes="studio" Content="{Binding ConfirmMajorityLabel}" Command="{Binding ConfirmMajorityCommand}"
+                    IsVisible="{Binding ShowConfirmMajority}" ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding ConfirmMajorityTip}" />
+            <Button VerticalAlignment="Center" Name="FillByListOrderButton" Classes="studio" Content="{Binding FillByListOrderLabel}" Command="{Binding FillByListOrderCommand}"
+                    IsVisible="{Binding ShowFillByListOrder}" ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding FillByListOrderTip}" />
+            <Button VerticalAlignment="Center" Name="ReviewButton" Classes="studio" Content="{Binding NextReviewLabel}" IsEnabled="{Binding HasReviewItems}" Click="NextMetadataReview">
+                <Button.Flyout><views:MetadataEditorFlyout>
+                  <StackPanel Spacing="6">
+                    <ContentControl Content="{Binding ReviewCell}" ContentTemplate="{StaticResource MetadataEditor}" />
+                    <Button Classes="text" Content="{Binding NextFieldLabel}" Click="NextMetadataReview" IsEnabled="{Binding HasReviewItems}" />
+                  </StackPanel>
+                </views:MetadataEditorFlyout></Button.Flyout>
+            </Button>
+            <Button VerticalAlignment="Center" Classes="text" Content="{Binding ReviewMenuLabel}">
+              <Button.Flyout>
+                <Flyout>
+                  <StackPanel Width="310" Spacing="4">
+                    <Button Classes="text" Content="{Binding CompareSourcesLabel}" Click="CompareSources" />
+                    <Button Classes="text" Content="{Binding RememberChoicesLabel}" Command="{Binding RememberChoicesCommand}"
+                            IsEnabled="{Binding CanRememberChoices}" />
+                    <TextBlock Text="{Binding ChoicesState}" IsVisible="{Binding ChoicesState.Length}" Classes="secondary" FontSize="11" />
+                    <TextBlock Text="{Binding AgreementLegend}" TextWrapping="Wrap" Classes="secondary" FontSize="11" />
+                    <StackPanel Name="CellColorLegend" Orientation="Horizontal" Spacing="6">
+                      <Border Background="{DynamicResource StudioConflict}" BorderBrush="{DynamicResource StudioConflictLine}" BorderThickness="2,0,0,0" Padding="6,1">
+                        <TextBlock Text="{Binding ChoiceRequiredLabel}" Foreground="{DynamicResource StudioConflictText}" FontSize="11" />
+                      </Border>
+                      <Border Background="{DynamicResource StudioSuggested}" BorderBrush="{DynamicResource StudioSuggestedLine}" BorderThickness="2,0,0,0" Padding="6,1">
+                        <TextBlock Text="{Binding ReviewRecommendedLabel}" FontSize="11" />
+                      </Border>
                     </StackPanel>
-                  </views:MetadataEditorFlyout></Button.Flyout>
-              </Button>
-              <Button Classes="text" Content="{Binding ReviewMenuLabel}">
-                <Button.Flyout>
-                  <Flyout>
-                    <StackPanel Width="310" Spacing="4">
-                      <Button Classes="text" Content="{Binding CompareSourcesLabel}" Click="CompareSources" />
-                      <Button Classes="text" Content="{Binding RememberChoicesLabel}" Command="{Binding RememberChoicesCommand}"
-                              IsEnabled="{Binding CanRememberChoices}" />
-                      <TextBlock Text="{Binding ChoicesState}" IsVisible="{Binding ChoicesState.Length}" Classes="secondary" FontSize="11" />
-                      <TextBlock Text="{Binding AgreementLegend}" TextWrapping="Wrap" Classes="secondary" FontSize="11" />
-                      <StackPanel Name="CellColorLegend" Orientation="Horizontal" Spacing="6">
-                        <Border Background="{DynamicResource StudioConflict}" BorderBrush="{DynamicResource StudioConflictLine}" BorderThickness="2,0,0,0" Padding="6,1">
-                          <TextBlock Text="{Binding ChoiceRequiredLabel}" Foreground="{DynamicResource StudioConflictText}" FontSize="11" />
-                        </Border>
-                        <Border Background="{DynamicResource StudioSuggested}" BorderBrush="{DynamicResource StudioSuggestedLine}" BorderThickness="2,0,0,0" Padding="6,1">
-                          <TextBlock Text="{Binding ReviewRecommendedLabel}" FontSize="11" />
-                        </Border>
-                      </StackPanel>
-                      <ScrollViewer MaxHeight="120" HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding ReviewReasons.Length}">
-                        <TextBlock Text="{Binding ReviewReasons}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource StudioWarningText}" />
-                      </ScrollViewer>
-                    </StackPanel>
-                  </Flyout>
-                </Button.Flyout>
-              </Button>
-            </StackPanel>
-          </Grid>
+                    <ScrollViewer MaxHeight="120" HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding ReviewReasons.Length}">
+                      <TextBlock Text="{Binding ReviewReasons}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource StudioWarningText}" />
+                    </ScrollViewer>
+                  </StackPanel>
+                </Flyout>
+              </Button.Flyout>
+            </Button>
+          </views:ToolbarPanel>
           <Border Grid.Row="2" Background="{DynamicResource TrackColumnHeader}" BorderBrush="{DynamicResource StudioColumnLine}" BorderThickness="0,2,0,1">
             <Canvas x:Name="TrackHeaderViewport" Height="22" ClipToBounds="True" HorizontalAlignment="Left">
               <Grid x:Name="TrackColumnHeaders" Height="22" TextElement.FontSize="12">

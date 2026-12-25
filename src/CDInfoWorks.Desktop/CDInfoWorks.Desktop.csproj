@@ -4,7 +4,7 @@
     <Product>CD Info Works</Product>
     <Company>CD Info Master Project</Company>
     <Copyright>Copyright (c) 2026 CD Info Master Project</Copyright>
-    <Version>1.2.0</Version>
+    <Version>1.3.0</Version>
     <InformationalVersion Condition="'$(EnableAccurateRip)' != 'true'">$(Version)-local-verification</InformationalVersion>
     <AssemblyTitle>CD Info Works</AssemblyTitle>
     <ApplicationIcon>Assets/CDInfoWorks.ico</ApplicationIcon>

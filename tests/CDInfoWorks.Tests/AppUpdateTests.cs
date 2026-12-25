@@ -294,4 +294,12 @@ public sealed class AppUpdateTests
             catch (IOException) { }
         }
     }
+
+    [Fact]
+    public async Task UpdateWaitsForAShortLookupButNotForALongRip()
+    {
+        var checks = 0;
+        Assert.True(await Desktop.Updates.UpdateCoordinator.BecomesTrueAsync(() => ++checks > 2, TimeSpan.FromSeconds(20), CancellationToken.None));
+        Assert.False(await Desktop.Updates.UpdateCoordinator.BecomesTrueAsync(() => false, TimeSpan.FromMilliseconds(300), CancellationToken.None));
+    }
 }

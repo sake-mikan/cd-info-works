@@ -5,6 +5,7 @@ using System.ComponentModel;
 using CDInfoWorks.Desktop.Settings;
 using CDInfoWorks.Desktop.Localization;
 using CDInfoWorks.Domain.Encoding;
+using CDInfoWorks.Domain.Metadata;
 using CDInfoWorks.Infrastructure.Exporting;
 
 namespace CDInfoWorks.Desktop.ViewModels;
@@ -46,6 +47,8 @@ public sealed partial class SettingsViewModel : ObservableObject
         creditPriority = main.CreditPriority;
         genrePriority = main.GenrePriority;
         suggestionOrder = main.SuggestionOrder;
+        ignoreVoiceCredit = main.IgnoreVoiceCredit;
+        voiceCreditSavingIndex = (int)main.VoiceCreditSaving;
         selectedLanguage = Languages.First(language => language.Code == main.Language);
         Themes = DesktopThemes.Options.Select(theme => new ThemeOption(theme.Id, main.Text(theme.LabelKey))).ToArray();
         selectedTheme = Themes.First(theme => theme.Id == main.ThemeId);
@@ -65,6 +68,8 @@ public sealed partial class SettingsViewModel : ObservableObject
         flacCompression = options.FlacCompression;
     }
 
+    [ObservableProperty] private bool ignoreVoiceCredit;
+    [ObservableProperty] private int voiceCreditSavingIndex;
     [ObservableProperty, NotifyPropertyChangedFor(nameof(FfmpegStatus))] private string ffmpegPath;
     [ObservableProperty, NotifyPropertyChangedFor(nameof(FfmpegDownloadDestination))] private bool useLocalAppDataForFfmpeg;
     [ObservableProperty, NotifyPropertyChangedFor(nameof(SampleOutputPath), nameof(PreviewFolder), nameof(PreviewFile), nameof(TemplateWarning))]
@@ -171,6 +176,11 @@ public sealed partial class SettingsViewModel : ObservableObject
     public string FfmpegDownloadDestination => main.FfmpegDownloadPath(UseLocalAppDataForFfmpeg) ?? "";
     public string ManageChoicesLabel => main.Text("ManageChoices");
     public IReadOnlyList<string> SuggestionOrders => [main.Text("SuggestionsVote"), main.Text("SuggestionsPriority"), main.Text("SuggestionsCoverage")];
+    public string VoiceCreditHeading => main.Text("VoiceCreditHeading");
+    public string VoiceCreditIgnoreLabel => main.Text("VoiceCreditIgnoreLabel");
+    public string VoiceCreditSavingLabel => main.Text("VoiceCreditSavingLabel");
+    public string VoiceCreditHint => main.Text("VoiceCreditHint");
+    public IReadOnlyList<string> VoiceCreditSavings => [main.Text("VoiceCreditSavingKeep"), main.Text("VoiceCreditSavingAdd"), main.Text("VoiceCreditSavingRemove")];
     public string SelectionPolicyHelp => main.Text("SelectionPolicyHelp");
     public string ArtistAlbumPreset => main.Text("ArtistAlbumPreset");
     public string YearAlbumPreset => main.Text("YearAlbumPreset");
@@ -344,6 +354,7 @@ public sealed partial class SettingsViewModel : ObservableObject
             CreditPriority = Math.Clamp(CreditPriority, 0, DesktopSettings.RecommendedFieldPriority),
             GenrePriority = Math.Clamp(GenrePriority, 0, DesktopSettings.RecommendedFieldPriority),
             SuggestionOrder = Math.Clamp(SuggestionOrder, 0, 2),
+            IgnoreVoiceCredit = IgnoreVoiceCredit, VoiceCreditSaving = (VoiceCreditSaving)Math.Clamp(VoiceCreditSavingIndex, 0, 2),
             Language = SelectedLanguage?.Code ?? main.Language, Theme = SelectedTheme?.Id ?? main.ThemeId, LamePath = lame,
             PlayCompletionSound = PlayCompletionSound, EjectAfterRip = EjectAfterRip,
             OutputDirectory = root, Encoding = encoding, IndependentTest = IndependentTest,

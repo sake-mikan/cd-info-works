@@ -5,16 +5,24 @@ namespace CDInfoWorks.Tests;
 public sealed class UiFontTests
 {
     [Theory]
-    [InlineData("ja", "Yu Gothic UI")]
-    [InlineData("ko", "Malgun Gothic")]
-    [InlineData("zh-Hans", "Microsoft YaHei UI")]
-    [InlineData("zh-Hant", "Microsoft JhengHei UI")]
-    [InlineData("de", "Yu Gothic UI")]
-    public void EachLanguageNamesItsOwnFontRightAfterTheLatinOne(string language, string font)
+    [InlineData("ja", '編', "Yu Gothic UI")]
+    [InlineData("ko", '한', "Malgun Gothic")]
+    [InlineData("ko", '静', "Yu Gothic UI")]
+    [InlineData("zh-Hans", '动', "Microsoft YaHei UI")]
+    [InlineData("zh-Hant", '動', "Microsoft JhengHei UI")]
+    [InlineData("de", 'あ', "Yu Gothic UI")]
+    public void EachLanguagePicksOneFontForItsText(string language, char character, string font)
     {
-        var names = UiFonts.NamesFor(language).Split(", ");
-        Assert.Equal("Segoe UI", names[0]); // draws the backslash in paths as a backslash
-        Assert.Equal(font, names[2]);
-        Assert.Contains("Yu Gothic UI", names); // Japanese titles in every language
+        var first = UiFonts.For(language).First(entry => entry.UnicodeRange.IsInRange(character));
+        Assert.Equal(font, first.FontFamily.Name);
+    }
+
+    [Fact]
+    public void TheListAvaloniaHoldsFollowsTheDisplayLanguage()
+    {
+        var fonts = new UiFonts();
+        fonts.Use("zh-Hant");
+        Assert.Equal("Microsoft JhengHei UI", fonts[0].FontFamily.Name);
+        Assert.Equal(fonts.Count, fonts.Count());
     }
 }

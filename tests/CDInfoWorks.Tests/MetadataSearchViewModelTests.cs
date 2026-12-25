@@ -430,6 +430,61 @@ public sealed class MetadataSearchViewModelTests
     }
 
     [Fact]
+    public async Task VoiceCreditSettingsDecideHowArtistsAreComparedAndSaved()
+    {
+        var vm = await Ready(new Provider());
+        var release = Candidates()[0];
+        FieldKey album = new(MetadataField.AlbumArtist), first = new(MetadataField.TrackArtist, 1), second = new(MetadataField.TrackArtist, 2);
+        CandidateViewModel Supply(string provider, string artist, string unit) => new(release with
+        {
+            Id = Guid.NewGuid(), Source = new(provider, "disc", null, DateTimeOffset.UtcNow), Release = null,
+            Fields = ImmutableDictionary<FieldKey, string>.Empty.Add(album, artist).Add(first, artist).Add(second, unit)
+        }) { IsChecked = true };
+        void Apply(bool ignore, VoiceCreditSaving saving) =>
+            vm.ApplySettings(new() { SuggestMetadata = false, IgnoreVoiceCredit = ignore, VoiceCreditSaving = saving });
+        string Artist() => vm.ReviewedTags()[1]["artist"];
+
+        Apply(ignore: false, VoiceCreditSaving.AsSource);
+        vm.Candidates.Add(Supply(MetadataProviderIds.CdInfoMaster, "最上静香 (田所あずさ)", "Team (甲)"));
+        vm.Candidates.Add(Supply(MetadataProviderIds.MusicBrainz, "最上静香 (CV.田所あずさ)", "Team (甲)"));
+        Assert.True(vm.Tracks[0].Artist.NeedsChoice);
+
+        Apply(ignore: true, VoiceCreditSaving.AsSource);
+        Assert.False(vm.HasMetadataConflicts);
+        Assert.Equal("最上静香 (田所あずさ)", Artist());
+
+        Apply(ignore: true, VoiceCreditSaving.Add);
+        Assert.Equal("最上静香 (CV.田所あずさ)", Artist());
+        Assert.Equal("最上静香 (CV.田所あずさ)", vm.Tracks[0].Artist.Value);
+        Assert.Equal("Team (甲)", vm.ReviewedTags()[2]["artist"]);
+        Assert.Equal("最上静香 (田所あずさ)", vm.SubmissionValues()[first]);
+
+        Apply(ignore: false, VoiceCreditSaving.Remove);
+        vm.Tracks[0].Artist.Choose(vm.Tracks[0].Artist.SourceChoices[1]);
+        Assert.Equal("最上静香 (田所あずさ)", Artist());
+        Assert.Equal("最上静香 (田所あずさ)", vm.Tracks[0].Artist.Value);
+        vm.Tracks[0].Artist.EditText = "手入力 (CV.田所あずさ)";
+        vm.Tracks[0].Artist.ApplyEditCommand.Execute(null);
+        Assert.Equal("手入力 (CV.田所あずさ)", Artist());
+        Assert.Equal(VoiceCreditSaving.Remove, new CDInfoWorks.Desktop.Settings.DesktopSettings().VoiceCreditSaving);
+        Assert.True(new CDInfoWorks.Desktop.Settings.DesktopSettings().IgnoreVoiceCredit);
+    }
+
+    [Fact]
+    public void SavedSpellingIsAppliedAfterTheSourceCheckAndLeavesTypedValues()
+    {
+        FieldKey artist = new(MetadataField.TrackArtist, 1), other = new(MetadataField.TrackArtist, 2);
+        var candidate = Candidates()[0] with { Fields = ImmutableDictionary<FieldKey, string>.Empty.Add(artist, "A (CV.甲)") };
+        var confirmed = ConfirmedMetadata.Confirm(new([candidate], ImmutableDictionary<FieldKey, FieldSelection>.Empty
+            .Add(artist, new("A (CV.甲)", ValueOrigin.Provider, candidate.Id)).Add(other, new("B (CV.乙)", ValueOrigin.User, null))),
+            true, DateTimeOffset.UtcNow);
+        var saved = confirmed.WithSavedSpelling((_, value) => VoiceCredit.Remove(value));
+        Assert.Equal("A (甲)", saved.Fields[artist].Value);
+        Assert.Equal("B (CV.乙)", saved.Fields[other].Value);
+        Assert.Equal(confirmed.ConfirmationId, saved.ConfirmationId);
+    }
+
+    [Fact]
     public async Task RipDestinationShowsTheFolderAsFarAsItIsKnown()
     {
         var vm = await Ready(new Provider());
