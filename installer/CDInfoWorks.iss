@@ -14,6 +14,11 @@
   #define OutputBaseName "CDInfoWorks-" + AppVersion + "-win-x64-setup"
 #endif
 
+; The same pinned FFmpeg archive as src/CDInfoWorks.Infrastructure/Encoding/FfmpegSetup.cs.
+#define FfmpegBuild "ffmpeg-9.0.2-essentials_build"
+#define FfmpegUrl "https://github.com/GyanD/codexffmpeg/releases/download/9.0.2/" + FfmpegBuild + ".zip"
+#define FfmpegHash "60f467265b1e312373dbcd92200c2618a74850f98d3d078e94296bb3fa2047ba"
+
 #define AppName "CD Info Works"
 #define AppExe "CD Info Works.exe"
 #define AppPublisher "CD Info Master Project"
@@ -64,6 +69,12 @@ ja.SetupLookup=CD を入れたら曲情報を自動で検索する（MusicBrainz
 ja.SetupUpdates=起動時に新しいバージョンを確認する（1日1回）
 ja.SetupKeptSettings=このPCにはすでに CD Info Works の設定があるため、そのまま使います。
 ja.DesktopIcon=デスクトップにショートカットを作る
+ja.FfmpegGroup=FFmpeg（FLAC・ALAC・MP3・AAC などでの保存に必要です。WAV には不要です）:
+ja.FfmpegTask=FFmpeg 9.0.2 をダウンロードして入れる（約 110 MB・GPLv3・GitHub から取得）
+ja.FfmpegPageTitle=FFmpeg のダウンロード
+ja.FfmpegPageDescription=ダウンロードして内容を確認しています。
+ja.FfmpegFailed=FFmpeg をダウンロードできませんでした。%n%nFFmpeg なしでインストールを続けますか？ FFmpeg はあとからアプリの中でも入れられます。
+ja.FfmpegExtractFailed=FFmpeg を配置できませんでした。CD Info Works のインストールは完了しています。FFmpeg はアプリの中から入れられます。
 ja.UninstallShortcut=CD Info Works をアンインストール
 ja.LaunchApp=CD Info Works を起動する
 ja.RemoveUserData=設定や保存した選択、ダウンロードしたツール（FFmpeg など）も削除しますか？%n%n取り込んだ曲のファイルは削除されません。
@@ -77,12 +88,19 @@ en.SetupLookup=Look up track information when a CD is inserted (MusicBrainz, fre
 en.SetupUpdates=Check for a new version at startup (once a day)
 en.SetupKeptSettings=CD Info Works settings already exist on this PC and will be kept.
 en.DesktopIcon=Create a desktop shortcut
+en.FfmpegGroup=FFmpeg (needed to save as FLAC, ALAC, MP3, AAC and others; not needed for WAV):
+en.FfmpegTask=Download and install FFmpeg 9.0.2 (about 110 MB, GPLv3, from GitHub)
+en.FfmpegPageTitle=Downloading FFmpeg
+en.FfmpegPageDescription=Setup is downloading and checking FFmpeg.
+en.FfmpegFailed=FFmpeg could not be downloaded.%n%nContinue installing without FFmpeg? You can also get it later inside the app.
+en.FfmpegExtractFailed=FFmpeg could not be put in place. CD Info Works itself is installed. You can get FFmpeg inside the app.
 en.UninstallShortcut=Uninstall CD Info Works
 en.LaunchApp=Start CD Info Works
 en.RemoveUserData=Also delete settings, saved choices and downloaded tools (such as FFmpeg)?%n%nYour ripped music files are not deleted.
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:DesktopIcon}"; Flags: unchecked
+Name: "ffmpeg"; Description: "{cm:FfmpegTask}"; GroupDescription: "{cm:FfmpegGroup}"
 
 [Files]
 Source: "{#PackageDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -114,6 +132,8 @@ var
   LanguageBox: TNewComboBox;
   OutputEdit: TNewEdit;
   LookupBox, UpdatesBox: TNewCheckBox;
+  FfmpegPage: TDownloadWizardPage;
+  FfmpegReady: Boolean;
 
 function IsUpdate: Boolean;
 begin
@@ -155,6 +175,7 @@ var
   Caption: TNewStaticText;
   Browse: TNewButton;
 begin
+  FfmpegPage := CreateDownloadPage(CustomMessage('FfmpegPageTitle'), CustomMessage('FfmpegPageDescription'), nil);
   SetupPage := CreateCustomPage(wpSelectTasks, CustomMessage('SetupPageTitle'), CustomMessage('SetupPageDescription'));
 
   Caption := TNewStaticText.Create(SetupPage);
@@ -227,6 +248,61 @@ begin
   Result := (SetupPage <> nil) and (PageID = SetupPage.ID) and HasSettings;
 end;
 
+{ The same place the app itself uses, so the app finds it and does not ask again. }
+function FfmpegPath: String;
+begin
+  Result := ExpandConstant('{app}\tools\ffmpeg.exe');
+end;
+
+{ An update or an unattended setup never downloads FFmpeg by itself; an administrator can ask with /TASKS="ffmpeg". }
+function WantsFfmpeg: Boolean;
+begin
+  Result := WizardIsTaskSelected('ffmpeg') and not IsUpdate and not FileExists(FfmpegPath) and
+    (not WizardSilent or (Pos('ffmpeg', Lowercase(ExpandConstant('{param:TASKS|}') + ExpandConstant('{param:MERGETASKS|}'))) > 0));
+end;
+
+function NextButtonClick(CurPageID: Integer): Boolean;
+begin
+  Result := True;
+  if (CurPageID <> wpReady) or FfmpegReady or not WantsFfmpeg then Exit;
+  FfmpegPage.Clear;
+  FfmpegPage.Add('{#FfmpegUrl}', 'ffmpeg.zip', '{#FfmpegHash}');
+  FfmpegPage.Show;
+  try
+    try
+      FfmpegPage.Download;
+      FfmpegReady := True;
+    except
+      Log('FFmpeg download: ' + GetExceptionMessage);
+      Result := SuppressibleMsgBox(CustomMessage('FfmpegFailed'), mbConfirmation, MB_YESNO, IDYES) = IDYES;
+    end;
+  finally
+    FfmpegPage.Hide;
+  end;
+end;
+
+{ Windows 10 1809 and later include tar.exe, which reads ZIP files. The license goes first, as in the app. }
+procedure InstallFfmpeg;
+var
+  Code: Integer;
+  Source, License: String;
+begin
+  if not FfmpegReady or not WantsFfmpeg then Exit;
+  Source := ExpandConstant('{tmp}\{#FfmpegBuild}');
+  if Exec(ExpandConstant('{sys}\tar.exe'), '-xf ffmpeg.zip {#FfmpegBuild}/bin/ffmpeg.exe {#FfmpegBuild}/LICENSE*',
+    ExpandConstant('{tmp}'), SW_HIDE, ewWaitUntilTerminated, Code) and (Code = 0) then
+  begin
+    License := Source + '\LICENSE';
+    if not FileExists(License) then License := License + '.txt';
+    ForceDirectories(ExtractFileDir(FfmpegPath));
+    if CopyFile(License, ExpandConstant('{app}\tools\ffmpeg.LICENSE.txt'), False) and
+       CopyFile(Source + '\bin\ffmpeg.exe', FfmpegPath, False) then Exit;
+    DeleteFile(FfmpegPath);
+  end;
+  Log('FFmpeg could not be extracted.');
+  SuppressibleMsgBox(CustomMessage('FfmpegExtractFailed'), mbInformation, MB_OK, IDOK);
+end;
+
 function JsonBool(Value: Boolean): String;
 begin
   if Value then Result := 'true' else Result := 'false';
@@ -285,12 +361,21 @@ end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
 begin
-  if (CurStep = ssPostInstall) and not WizardSilent then WriteFirstSettings;
+  if CurStep <> ssPostInstall then Exit;
+  if not WizardSilent then WriteFirstSettings;
+  InstallFfmpeg;
 end;
 
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 begin
   if (CurUninstallStep = usPostUninstall) and not UninstallSilent and
      (MsgBox(CustomMessage('RemoveUserData'), mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES) then
+  begin
     DelTree(UserRoot('CDInfoWorks'), True, True, True);
+    { FFmpeg from this setup or from the app. Other files in the folder may be the user's own. }
+    DeleteFile(FfmpegPath);
+    DeleteFile(ExpandConstant('{app}\tools\ffmpeg.LICENSE.txt'));
+    RemoveDir(ExpandConstant('{app}\tools'));
+    RemoveDir(ExpandConstant('{app}'));
+  end;
 end;

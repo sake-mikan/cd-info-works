@@ -9,9 +9,10 @@ public readonly record struct FfmpegSetupProgress(FfmpegSetupStage Stage, long D
 
 public sealed class FfmpegSetup(HttpClient http, string appTools, string userCache, string? legacyUserCache = null)
 {
-    private const string Build = "ffmpeg-9.0.2-essentials_build";
-    private const string ArchiveHash = "60f467265b1e312373dbcd92200c2618a74850f98d3d078e94296bb3fa2047ba";
-    private const string PackageUrl = "https://github.com/GyanD/codexffmpeg/releases/download/9.0.2/" + Build + ".zip";
+    // installer/CDInfoWorks.iss downloads the same archive; a test keeps the two in step.
+    internal const string Build = "ffmpeg-9.0.2-essentials_build";
+    internal const string ArchiveHash = "60f467265b1e312373dbcd92200c2618a74850f98d3d078e94296bb3fa2047ba";
+    internal const string PackageUrl = "https://github.com/GyanD/codexffmpeg/releases/download/9.0.2/" + Build + ".zip";
     private const long MaximumBytes = 192L * 1024 * 1024;
     // The archive is pinned by its SHA-256, so its size is known before asking the user to download it.
     public const string Version = "9.0.2 essentials";
