@@ -370,6 +370,7 @@
     "UndoBulkChoicesTip": "Ripristina i valori precedenti all'ultima conferma in blocco o a «usa per tutte le tracce». I campi modificati in seguito restano invariati.",
     "BulkChoicesUndone": "Modifica in blocco annullata ({0} campi).",
     "DestinationNotSet": "Si sceglie all'avvio dell'estrazione",
+    "DifferentDiscNotice": "Potrebbero essere CD diversi: {0}. Controlla la custodia e deseleziona i candidati che non corrispondono.",
     "DestinationTip": "Fai clic per aprire le impostazioni della posizione.",
     "ChoiceRequired": "Obbligatorio",
     "ReviewRecommended": "Revisione consigliata",

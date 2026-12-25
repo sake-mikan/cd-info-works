@@ -370,6 +370,7 @@
     "UndoBulkChoicesTip": "Przywraca wartości sprzed ostatniego zbiorczego zatwierdzenia lub „użyj dla wszystkich utworów”. Pola zmienione później pozostają bez zmian.",
     "BulkChoicesUndone": "Cofnięto zmianę zbiorczą (pola: {0}).",
     "DestinationNotSet": "Wybierzesz przy rozpoczęciu zgrywania",
+    "DifferentDiscNotice": "To mogą być różne płyty CD: {0}. Sprawdź okładkę i odznacz niepasujących kandydatów.",
     "DestinationTip": "Kliknij, aby otworzyć ustawienia miejsca zapisu.",
     "ChoiceRequired": "Wymagane",
     "ReviewRecommended": "Zalecane sprawdzenie",

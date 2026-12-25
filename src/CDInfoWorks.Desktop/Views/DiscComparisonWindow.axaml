@@ -21,7 +21,11 @@
   </Window.Resources>
   <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto" RowSpacing="7" Margin="15">
     <Grid ColumnDefinitions="*,Auto">
-      <TextBlock Text="{Binding Status}" FontWeight="SemiBold" TextWrapping="Wrap" />
+      <StackPanel Spacing="3">
+        <TextBlock Text="{Binding Status}" FontWeight="SemiBold" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding DifferentDiscNotice}" IsVisible="{Binding DifferentDiscNotice.Length}"
+                   Foreground="{DynamicResource StudioWarningText}" FontWeight="SemiBold" TextWrapping="Wrap" />
+      </StackPanel>
       <Button Grid.Column="1" Classes="text" Content="{Binding CancelLabel}" Command="{Binding CancelCommand}" />
     </Grid>
     <ListBox Grid.Row="1" MaxHeight="120" ItemsSource="{Binding Candidates}" IsEnabled="{Binding IsIdle}">

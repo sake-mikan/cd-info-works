@@ -312,6 +312,8 @@
               </Border>
             </DataTemplate></ItemsControl.ItemTemplate>
           </ItemsControl>
+          <TextBlock Name="DifferentDiscNotice" Text="{Binding DifferentDiscNotice}" IsVisible="{Binding DifferentDiscNotice.Length}"
+                     Foreground="{DynamicResource StudioWarningText}" FontWeight="SemiBold" TextWrapping="Wrap" />
           <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" IsVisible="{Binding EncoderSetupText.Length}">
             <TextBlock Text="{Binding EncoderSetupText}" Foreground="{DynamicResource StudioWarningText}" TextWrapping="Wrap" VerticalAlignment="Center" />
             <Button Grid.Column="1" Name="EncoderSetupButton" Classes="studio" Content="{Binding EncoderSettingsLabel}" Click="OpenEncoderSettings"

@@ -370,6 +370,7 @@
     "UndoBulkChoicesTip": "마지막 일괄 확정 또는 \"모든 트랙에 사용\" 이전 값으로 되돌립니다. 이후 직접 바꾼 항목은 그대로 둡니다.",
     "BulkChoicesUndone": "일괄 변경을 되돌렸습니다(필드 {0}개).",
     "DestinationNotSet": "추출을 시작할 때 선택합니다",
+    "DifferentDiscNotice": "서로 다른 CD일 수 있습니다: {0}. 케이스를 확인하고 맞지 않는 후보의 선택을 해제하세요.",
     "DestinationTip": "클릭하면 저장 위치 설정을 엽니다.",
     "ChoiceRequired": "필수",
     "ReviewRecommended": "확인 권장",

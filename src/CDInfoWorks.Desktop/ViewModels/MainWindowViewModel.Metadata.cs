@@ -148,6 +148,10 @@ public sealed partial class MainWindowViewModel
         PendingCount > 0 ? "ReviewSummaryPending" : "ReviewSummary",
         comparedCandidates.Select(c => c.Source.ProviderId).Distinct().Count(), PendingCount, RecommendedCount,
         PendingCount - DetailsPendingCount, DetailsPendingCount);
+    /// <summary>Shown while the checked candidates look like different CDs that share this disc's layout.</summary>
+    public string DifferentDiscNotice => DiscMixCheck.Find(comparedCandidates) is { Count: > 1 } variants
+        ? FormatText("DifferentDiscNotice", string.Join(" / ", variants.Select(variant => $"{variant.Value} [" + string.Join(", ",
+            variant.Candidates.Select(candidate => ProviderName(candidate.Source.ProviderId)).Distinct()) + "]"))) : "";
     public string TrackLyricistColumn => Text("FieldLyricist");
     public string TrackComposerColumn => Text("FieldComposer");
     public string TrackArrangerColumn => Text("TrackArrangerColumn");
@@ -506,6 +510,7 @@ public sealed partial class MainWindowViewModel
         AlbumDetailFields = AlbumFields.Concat(AdditionalFields).OrderByDescending(cell => cell.NeedsChoice).ToArray();
         OnPropertyChanged(nameof(AlbumDetailFields));
         OnPropertyChanged(nameof(VisibleCandidates));
+        OnPropertyChanged(nameof(DifferentDiscNotice));
         OnPropertyChanged(nameof(AlbumFields));
         OnPropertyChanged(nameof(AdditionalFields));
         OnPropertyChanged(nameof(Tracks));

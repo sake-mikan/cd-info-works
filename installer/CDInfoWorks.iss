@@ -64,6 +64,7 @@ ja.SetupLookup=CD を入れたら曲情報を自動で検索する（MusicBrainz
 ja.SetupUpdates=起動時に新しいバージョンを確認する（1日1回）
 ja.SetupKeptSettings=このPCにはすでに CD Info Works の設定があるため、そのまま使います。
 ja.DesktopIcon=デスクトップにショートカットを作る
+ja.UninstallShortcut=CD Info Works をアンインストール
 ja.LaunchApp=CD Info Works を起動する
 ja.RemoveUserData=設定や保存した選択、ダウンロードしたツール（FFmpeg など）も削除しますか？%n%n取り込んだ曲のファイルは削除されません。
 en.SetupPageTitle=First-time setup
@@ -76,6 +77,7 @@ en.SetupLookup=Look up track information when a CD is inserted (MusicBrainz, fre
 en.SetupUpdates=Check for a new version at startup (once a day)
 en.SetupKeptSettings=CD Info Works settings already exist on this PC and will be kept.
 en.DesktopIcon=Create a desktop shortcut
+en.UninstallShortcut=Uninstall CD Info Works
 en.LaunchApp=Start CD Info Works
 en.RemoveUserData=Also delete settings, saved choices and downloaded tools (such as FFmpeg)?%n%nYour ripped music files are not deleted.
 
@@ -88,6 +90,8 @@ Source: "{#PackageDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs
 [InstallDelete]
 ; The bundled .NET runtime changes folder names between versions; replace it rather than leave old copies.
 Type: filesandordirs; Name: "{app}\runtime"
+; Test setups put a single shortcut outside the Start menu folder.
+Type: files; Name: "{autoprograms}\{#AppName}.lnk"
 
 [UninstallDelete]
 ; The app writes its diagnostic log beside itself. Only that folder: the install folder may hold the user's own files.
@@ -95,7 +99,8 @@ Type: filesandordirs; Name: "{app}\logs"
 Type: dirifempty; Name: "{app}"
 
 [Icons]
-Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"; WorkingDir: "{app}"
+Name: "{group}\{#AppName}"; Filename: "{app}\{#AppExe}"; WorkingDir: "{app}"
+Name: "{group}\{cm:UninstallShortcut}"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; WorkingDir: "{app}"; Tasks: desktopicon
 
 [Run]

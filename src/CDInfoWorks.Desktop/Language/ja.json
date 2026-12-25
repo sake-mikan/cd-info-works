@@ -372,6 +372,7 @@
     "UndoBulkChoicesTip": "直前の一括確定や「全曲で…を使う」で決めた値を、その前の状態に戻します。あとから個別に変えた項目はそのままにします。",
     "BulkChoicesUndone": "一括変更を元に戻しました（{0} 項目）。",
     "DestinationNotSet": "取り込みを始めるときに選びます",
+    "DifferentDiscNotice": "別のCDの情報が混ざっている可能性があります：{0}。ジャケットなどで確かめ、違う候補のチェックを外してください。",
     "DestinationTip": "クリックすると保存先の設定を開きます。",
     "ChoiceRequired": "要選択",
     "ReviewRecommended": "確認推奨",

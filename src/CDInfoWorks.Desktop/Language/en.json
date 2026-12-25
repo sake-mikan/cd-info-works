@@ -372,6 +372,7 @@
     "UndoBulkChoicesTip": "Restores the values from before the last bulk confirmation or “use for all tracks”. Fields you changed afterwards are left alone.",
     "BulkChoicesUndone": "Undid the bulk change ({0} fields).",
     "DestinationNotSet": "You choose it when a rip starts",
+    "DifferentDiscNotice": "These may be different CDs: {0}. Check the case and clear the candidates that do not match.",
     "DestinationTip": "Click to open the save location settings.",
     "ChoiceRequired": "Required",
     "ReviewRecommended": "Review recommended",

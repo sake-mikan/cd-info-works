@@ -370,6 +370,7 @@
     "UndoBulkChoicesTip": "Herstelt de waarden van vóór de laatste bulkbevestiging of ‘gebruiken voor alle nummers’. Velden die u daarna wijzigde, blijven ongewijzigd.",
     "BulkChoicesUndone": "Bulkwijziging ongedaan gemaakt ({0} velden).",
     "DestinationNotSet": "U kiest deze bij het starten van het rippen",
+    "DifferentDiscNotice": "Dit zijn mogelijk verschillende cd's: {0}. Controleer het hoesje en vink kandidaten uit die niet kloppen.",
     "DestinationTip": "Klik om de instellingen voor de opslaglocatie te openen.",
     "ChoiceRequired": "Vereist",
     "ReviewRecommended": "Controle aanbevolen",

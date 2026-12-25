@@ -370,6 +370,7 @@
     "UndoBulkChoicesTip": "Restaura os valores anteriores à última confirmação em massa ou a “usar em todas as faixas”. Os campos alterados depois são mantidos.",
     "BulkChoicesUndone": "Alteração em massa desfeita ({0} campos).",
     "DestinationNotSet": "Escolhida ao iniciar a extração",
+    "DifferentDiscNotice": "Podem ser CDs diferentes: {0}. Confira o encarte e desmarque os candidatos que não correspondem.",
     "DestinationTip": "Clique para abrir as configurações de local.",
     "ChoiceRequired": "Obrigatório",
     "ReviewRecommended": "Revisão recomendada",

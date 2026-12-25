@@ -370,6 +370,7 @@
     "UndoBulkChoicesTip": "恢复到上一次批量确定或“对所有曲目使用”之前的值。之后单独修改的项目保持不变。",
     "BulkChoicesUndone": "已撤销批量更改（{0} 个字段）。",
     "DestinationNotSet": "开始抓取时选择",
+    "DifferentDiscNotice": "可能混入了其他 CD 的信息：{0}。请核对封面，并取消勾选不符的候选。",
     "DestinationTip": "点击打开保存位置设置。",
     "ChoiceRequired": "必选",
     "ReviewRecommended": "建议确认",

@@ -370,6 +370,7 @@
     "UndoBulkChoicesTip": "Stellt die Werte vor der letzten Sammelbestätigung oder „für alle Titel verwenden“ wieder her. Danach geänderte Felder bleiben unverändert.",
     "BulkChoicesUndone": "Sammeländerung rückgängig gemacht ({0} Felder).",
     "DestinationNotSet": "Wird beim Start des Auslesens gewählt",
+    "DifferentDiscNotice": "Möglicherweise verschiedene CDs: {0}. Prüfen Sie die Hülle und entfernen Sie das Häkchen bei unpassenden Treffern.",
     "DestinationTip": "Klicken, um die Einstellungen zum Speicherort zu öffnen.",
     "ChoiceRequired": "Erforderlich",
     "ReviewRecommended": "Prüfung empfohlen",

@@ -370,6 +370,7 @@
     "UndoBulkChoicesTip": "Son toplu onaydan veya “tüm parçalar için kullan” işleminden önceki değerleri geri getirir. Sonradan değiştirdiğiniz alanlara dokunulmaz.",
     "BulkChoicesUndone": "Toplu değişiklik geri alındı ({0} alan).",
     "DestinationNotSet": "Kopyalama başlarken seçilir",
+    "DifferentDiscNotice": "Bunlar farklı CD'ler olabilir: {0}. Kapağı kontrol edin ve eşleşmeyen adayların işaretini kaldırın.",
     "DestinationTip": "Kayıt yeri ayarlarını açmak için tıklayın.",
     "ChoiceRequired": "Zorunlu",
     "ReviewRecommended": "İnceleme önerilir",

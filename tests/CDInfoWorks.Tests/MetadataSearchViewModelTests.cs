@@ -409,6 +409,27 @@ public sealed class MetadataSearchViewModelTests
     }
 
     [Fact]
+    public async Task CandidatesOfAnotherCdAreReportedUntilTheyAreUnchecked()
+    {
+        var vm = await Ready(new Provider());
+        var release = Candidates()[0];
+        var artist = new FieldKey(MetadataField.AlbumArtist);
+        CandidateViewModel Supply(string provider, string name) => new(release with
+        {
+            Id = Guid.NewGuid(), Source = new(provider, "disc", null, DateTimeOffset.UtcNow), Fields = release.Fields.SetItem(artist, name)
+        }) { IsChecked = true };
+        vm.Candidates.Add(Supply(MetadataProviderIds.MusicBrainz, "最上静香 (CV.田所あずさ)"));
+        vm.Candidates.Add(Supply(MetadataProviderIds.CdInfoMaster, "最上静香 (田所あずさ)"));
+        Assert.Empty(vm.DifferentDiscNotice);
+
+        var other = Supply(MetadataProviderIds.FreedbJapanese, "三浦あずさ (CV:たかはし智秋)");
+        vm.Candidates.Add(other);
+        Assert.Contains("最上静香 (CV.田所あずさ) [MusicBrainz, CD Info Master] / 三浦あずさ (CV:たかはし智秋) [", vm.DifferentDiscNotice, StringComparison.Ordinal);
+        other.IsChecked = false;
+        Assert.Empty(vm.DifferentDiscNotice);
+    }
+
+    [Fact]
     public async Task RipDestinationShowsTheFolderAsFarAsItIsKnown()
     {
         var vm = await Ready(new Provider());

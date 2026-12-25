@@ -370,6 +370,7 @@
     "UndoBulkChoicesTip": "Rétablit les valeurs d'avant la dernière confirmation groupée ou « utiliser pour toutes les pistes ». Les champs modifiés ensuite sont conservés.",
     "BulkChoicesUndone": "Modification groupée annulée ({0} champs).",
     "DestinationNotSet": "À choisir au début de l'extraction",
+    "DifferentDiscNotice": "Il peut s'agir de CD différents : {0}. Vérifiez la pochette et décochez les candidats qui ne correspondent pas.",
     "DestinationTip": "Cliquez pour ouvrir les paramètres d'emplacement.",
     "ChoiceRequired": "Requis",
     "ReviewRecommended": "Vérification recommandée",

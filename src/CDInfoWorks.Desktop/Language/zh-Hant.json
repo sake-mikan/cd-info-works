@@ -370,6 +370,7 @@
     "UndoBulkChoicesTip": "還原到上一次批次確定或「對所有曲目使用」之前的值。之後個別修改的項目保持不變。",
     "BulkChoicesUndone": "已復原批次變更（{0} 個欄位）。",
     "DestinationNotSet": "開始擷取時選擇",
+    "DifferentDiscNotice": "可能混入了其他 CD 的資訊：{0}。請核對封面，並取消勾選不符的候選。",
     "DestinationTip": "按一下即可開啟儲存位置設定。",
     "ChoiceRequired": "必選",
     "ReviewRecommended": "建議確認",
