@@ -1,0 +1,54 @@
+# Runs the Mac CD check on real macOS. The runners have no CD drive, so this covers everything except reading a disc.
+name: Mac CD check
+on:
+  workflow_dispatch:
+  push:
+    paths: ['tools/mac-cd-check/**', '.github/workflows/mac-cd-check.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: The constants match Apple's headers
+        run: |
+          cat > constants.c <<'C'
+          #include <stddef.h>
+          #include <stdio.h>
+          #include <IOKit/storage/IOCDMediaBSDClient.h>
+          int main(void) {
+              printf("%08lX %08lX %zu %zu %zu %zu %d %d %d %d\n", (unsigned long)DKIOCCDREAD, (unsigned long)DKIOCCDREADTOC,
+                  offsetof(dk_cd_read_t, bufferLength), offsetof(dk_cd_read_t, buffer),
+                  offsetof(dk_cd_read_toc_t, bufferLength), offsetof(dk_cd_read_toc_t, buffer),
+                  kCDSectorAreaUser, kCDSectorAreaErrorFlags, kCDSectorAreaSubChannelQ, kCDSectorTypeCDDA);
+          }
+          C
+          cc constants.c -o constants
+          ./constants | tee constants.txt
+          test "$(cat constants.txt)" = "C0206460 C0186464 20 24 14 16 16 2 4 1"
+      - name: Without a CD it explains what to do
+        run: |
+          /usr/bin/perl -wc tools/mac-cd-check/cd-check.pl
+          code=0; /usr/bin/perl tools/mac-cd-check/cd-check.pl > output.txt 2>&1 || code=$?
+          cat output.txt
+          test "$code" = 1
+          grep -q 'No CD was found' output.txt
+      - name: Requests to a disk that is not a CD fail cleanly
+        run: |
+          hdiutil create -quiet -size 5m -fs HFS+ -volname CheckImage image.dmg
+          disk=$(hdiutil attach -nomount image.dmg | awk 'NR == 1 { print $1 }')
+          /usr/bin/perl -e '
+            do "./tools/mac-cd-check/cd-check.pl" or die $@ || $!;
+            open(my $device, "<", $ARGV[0]) or die "open $ARGV[0]: $!";
+            my ($toc, $toc_error) = main::read_toc($device);
+            my ($audio, $audio_error) = main::read_sectors($device, 0, 1, 0x10, 2352);
+            print "toc: $toc_error\naudio: $audio_error\n";
+            exit(!defined $toc && !defined $audio && $toc_error =~ /ioctl/ && $audio_error =~ /ioctl/ ? 0 : 1);
+          ' "${disk/disk/rdisk}"
+          hdiutil detach -quiet "$disk"
