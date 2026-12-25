@@ -75,10 +75,18 @@
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderBrush" Value="{DynamicResource StudioColumnLine}" />
       <Setter Property="BorderThickness" Value="0,0,1,0" />
-      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Cursor" Value="SizeWestEast" />
     </Style>
     <Style Selector="Border.track-column-divider:pointerover">
       <Setter Property="Background" Value="{DynamicResource StudioHover}" />
+    </Style>
+    <Style Selector="GridSplitter.pane">
+      <Setter Property="MinWidth" Value="0" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="GridSplitter.pane:pointerover, GridSplitter.pane:focus-visible">
+      <Setter Property="Background" Value="{DynamicResource StudioLine}" />
     </Style>
   </Window.Styles>
   <Grid RowDefinitions="Auto,Auto,*,Auto">
@@ -226,7 +234,9 @@
       <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
         <WrapPanel>
           <TextBlock Text="{Binding DriveLabel}" VerticalAlignment="Center" Margin="0,0,6,0" />
-          <ComboBox Width="195" Margin="0,0,6,0" ItemsSource="{Binding Drives}" SelectedItem="{Binding SelectedDrive, Mode=TwoWay}" IsEnabled="{Binding IsIdle}">
+          <ComboBox Width="195" Margin="0,0,6,0" ItemsSource="{Binding Drives}" SelectedItem="{Binding SelectedDrive, Mode=TwoWay}" IsEnabled="{Binding IsIdle}"
+                    ToolTip.Tip="{Binding SelectedDrive.DisplayName}">
+            <ComboBox.SelectionBoxItemTemplate><DataTemplate x:DataType="discs:CdDrive"><TextBlock Text="{Binding ShortName}" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.SelectionBoxItemTemplate>
             <ComboBox.ItemTemplate><DataTemplate x:DataType="discs:CdDrive"><TextBlock Text="{Binding DisplayName}" /></DataTemplate></ComboBox.ItemTemplate>
           </ComboBox>
           <Button Classes="rip" Margin="0,0,6,0" Content="{Binding ReadLabel}" Command="{Binding ReadDiscCommand}" />
@@ -300,7 +310,11 @@
               </Border>
             </DataTemplate></ItemsControl.ItemTemplate>
           </ItemsControl>
-          <TextBlock Text="{Binding EncoderSetupText}" IsVisible="{Binding EncoderSetupText.Length}" TextWrapping="Wrap" />
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" IsVisible="{Binding EncoderSetupText.Length}">
+            <TextBlock Text="{Binding EncoderSetupText}" Foreground="{DynamicResource StudioWarningText}" TextWrapping="Wrap" VerticalAlignment="Center" />
+            <Button Grid.Column="1" Name="EncoderSetupButton" Classes="studio" Content="{Binding EncoderSettingsLabel}" Click="OpenEncoderSettings"
+                    IsEnabled="{Binding IsIdle}" MinHeight="24" Padding="8,2" VerticalAlignment="Center" />
+          </Grid>
           <ProgressBar IsIndeterminate="True" IsVisible="{Binding ShowBusyProgress}" Height="3" />
           <Grid ColumnDefinitions="Auto,*,44" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="2" IsVisible="{Binding ShowRipProgress}">
             <TextBlock Text="{Binding OverallProgressLabel}" VerticalAlignment="Center" />
@@ -316,7 +330,16 @@
         </StackPanel>
       </Border>
     </StackPanel>
-    <Grid Grid.Row="2" Margin="14,0" ColumnDefinitions="22*,78*,218" ColumnSpacing="8" TextElement.Foreground="{DynamicResource StudioText}">
+    <Grid Grid.Row="2" Name="PaneGrid" Margin="14,0" TextElement.Foreground="{DynamicResource StudioText}">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="22*" MinWidth="170" />
+        <ColumnDefinition Width="8" />
+        <ColumnDefinition Width="78*" MinWidth="420" />
+        <ColumnDefinition Width="8" />
+        <ColumnDefinition Width="218" MinWidth="170" MaxWidth="400" />
+      </Grid.ColumnDefinitions>
+      <GridSplitter Grid.Column="1" Name="CandidateSplitter" Classes="pane" ResizeDirection="Columns" ResizeBehavior="PreviousAndNext" />
+      <GridSplitter Grid.Column="3" Name="CoverSplitter" Classes="pane" ResizeDirection="Columns" ResizeBehavior="PreviousAndNext" />
       <Grid RowDefinitions="Auto,*">
         <Border Background="{DynamicResource StudioSection}" CornerRadius="4,4,0,0" Padding="9,7">
           <StackPanel Spacing="1">
@@ -361,9 +384,9 @@
           </ScrollViewer>
         </Border>
       </Grid>
-      <Border Grid.Column="1" Background="{DynamicResource StudioPanel}" BorderBrush="{DynamicResource StudioLine}" BorderThickness="1"
+      <Border Grid.Column="2" Background="{DynamicResource StudioPanel}" BorderBrush="{DynamicResource StudioLine}" BorderThickness="1"
               CornerRadius="5" IsEnabled="{Binding IsIdle}">
-        <Grid RowDefinitions="Auto,Auto,Auto,*" Grid.IsSharedSizeScope="True">
+        <Grid Name="TrackPane" RowDefinitions="Auto,Auto,Auto,*,Auto,Auto" Grid.IsSharedSizeScope="True">
           <Border Background="{DynamicResource StudioSection}" Padding="8,3" CornerRadius="4,4,0,0">
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
               <TextBlock Text="{Binding TrackListAlbum}" Foreground="White" FontWeight="SemiBold" FontSize="17"
@@ -403,8 +426,14 @@
           </Border>
           <Grid Grid.Row="1" Name="MetadataToolbar" Margin="8,2" ColumnDefinitions="*,Auto" ColumnSpacing="6" IsVisible="{Binding HasComparisons}">
             <TextBlock Text="{Binding MetadataReviewSummary}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"
-                       Classes.tocWarning="{Binding HasMetadataConflicts}" FontSize="12" VerticalAlignment="Center"
+                       FontSize="12" VerticalAlignment="Center" IsVisible="{Binding !HasReviewItems}"
                        ToolTip.Tip="{Binding MetadataReviewSummary}" />
+            <Button Name="ReviewSummaryButton" Classes="text" Click="JumpToReview" IsVisible="{Binding HasReviewItems}"
+                    Padding="4,2" HorizontalAlignment="Left" VerticalAlignment="Center"
+                    ToolTip.Tip="{Binding ReviewJumpTip}" AutomationProperties.Name="{Binding MetadataReviewSummary}">
+              <TextBlock Text="{Binding MetadataReviewSummary}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"
+                         Classes.tocWarning="{Binding HasMetadataConflicts}" FontSize="12" TextDecorations="Underline" />
+            </Button>
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
               <CheckBox Content="{Binding DifferencesLabel}" IsChecked="{Binding OnlyDifferences, Mode=TwoWay}"
                         ToolTip.Tip="{Binding DifferencesHint}" />
@@ -459,19 +488,28 @@
                 <TextBlock Grid.Column="5" Text="{Binding TrackArrangerColumn}" Margin="4,0,9,0" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                 <TextBlock Grid.Column="6" Text="{Binding TrackGenreColumn}" Margin="4,0,9,0" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                 <TextBlock Grid.Column="7" Text="{Binding TrackTimeColumn}" Margin="4,0,9,0" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                <Border Grid.Column="0" Classes="track-column-divider" DoubleTapped="AutoFitTrackColumn" ToolTip.Tip="{Binding TrackColumnFitLabel}" />
-                <Border Grid.Column="1" Classes="track-column-divider" DoubleTapped="AutoFitTrackColumn" ToolTip.Tip="{Binding TrackColumnFitLabel}" />
-                <Border Grid.Column="2" Classes="track-column-divider" DoubleTapped="AutoFitTrackColumn" ToolTip.Tip="{Binding TrackColumnFitLabel}" />
-                <Border Grid.Column="3" Classes="track-column-divider" DoubleTapped="AutoFitTrackColumn" ToolTip.Tip="{Binding TrackColumnFitLabel}" />
-                <Border Grid.Column="4" Classes="track-column-divider" DoubleTapped="AutoFitTrackColumn" ToolTip.Tip="{Binding TrackColumnFitLabel}" />
-                <Border Grid.Column="5" Classes="track-column-divider" DoubleTapped="AutoFitTrackColumn" ToolTip.Tip="{Binding TrackColumnFitLabel}" />
-                <Border Grid.Column="6" Classes="track-column-divider" DoubleTapped="AutoFitTrackColumn" ToolTip.Tip="{Binding TrackColumnFitLabel}" />
-                <Border Grid.Column="7" Classes="track-column-divider" DoubleTapped="AutoFitTrackColumn" ToolTip.Tip="{Binding TrackColumnFitLabel}" />
+                <Border Grid.Column="0" Classes="track-column-divider" PointerPressed="StartColumnDrag" PointerMoved="DragColumn" PointerReleased="EndColumnDrag"
+                        DoubleTapped="AutoFitTrackColumn" ToolTip.Tip="{Binding TrackColumnFitLabel}" />
+                <Border Grid.Column="1" Classes="track-column-divider" PointerPressed="StartColumnDrag" PointerMoved="DragColumn" PointerReleased="EndColumnDrag"
+                        DoubleTapped="AutoFitTrackColumn" ToolTip.Tip="{Binding TrackColumnFitLabel}" />
+                <Border Grid.Column="2" Classes="track-column-divider" PointerPressed="StartColumnDrag" PointerMoved="DragColumn" PointerReleased="EndColumnDrag"
+                        DoubleTapped="AutoFitTrackColumn" ToolTip.Tip="{Binding TrackColumnFitLabel}" />
+                <Border Grid.Column="3" Classes="track-column-divider" PointerPressed="StartColumnDrag" PointerMoved="DragColumn" PointerReleased="EndColumnDrag"
+                        DoubleTapped="AutoFitTrackColumn" ToolTip.Tip="{Binding TrackColumnFitLabel}" />
+                <Border Grid.Column="4" Classes="track-column-divider" PointerPressed="StartColumnDrag" PointerMoved="DragColumn" PointerReleased="EndColumnDrag"
+                        DoubleTapped="AutoFitTrackColumn" ToolTip.Tip="{Binding TrackColumnFitLabel}" />
+                <Border Grid.Column="5" Classes="track-column-divider" PointerPressed="StartColumnDrag" PointerMoved="DragColumn" PointerReleased="EndColumnDrag"
+                        DoubleTapped="AutoFitTrackColumn" ToolTip.Tip="{Binding TrackColumnFitLabel}" />
+                <Border Grid.Column="6" Classes="track-column-divider" PointerPressed="StartColumnDrag" PointerMoved="DragColumn" PointerReleased="EndColumnDrag"
+                        DoubleTapped="AutoFitTrackColumn" ToolTip.Tip="{Binding TrackColumnFitLabel}" />
+                <Border Grid.Column="7" Classes="track-column-divider" PointerPressed="StartColumnDrag" PointerMoved="DragColumn" PointerReleased="EndColumnDrag"
+                        DoubleTapped="AutoFitTrackColumn" ToolTip.Tip="{Binding TrackColumnFitLabel}" />
               </Grid>
             </Canvas>
           </Border>
           <ListBox Grid.Row="3" Name="TrackList" Classes="tracks compact" Background="{DynamicResource StudioTable}" BorderThickness="0" Padding="0" FontSize="13"
-                   ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto" ItemsSource="{Binding VisibleTracks}">
+                   ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto" ItemsSource="{Binding VisibleTracks}"
+                   SelectedItem="{Binding SelectedTrack, Mode=TwoWay}">
             <ListBox.ItemTemplate>
               <DataTemplate x:DataType="vm:TrackViewModel">
                 <Grid Classes="track-data-row" Background="Transparent">
@@ -501,11 +539,47 @@
               </DataTemplate>
             </ListBox.ItemTemplate>
           </ListBox>
+          <GridSplitter Grid.Row="4" Name="DetailsSplitter" Classes="pane" Height="6" ResizeDirection="Rows" ResizeBehavior="PreviousAndNext" />
+          <Border Grid.Row="5" Name="TrackDetailsPane" BorderBrush="{DynamicResource StudioLine}" BorderThickness="0,1,0,0">
+            <DockPanel>
+              <Button Name="TrackDetailsToggle" DockPanel.Dock="Top" Classes="text" MinHeight="24" Padding="8,2" FontSize="12" FontWeight="SemiBold"
+                      HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Content="{Binding TrackDetailsHeading}" Click="ToggleTrackDetails" />
+              <ScrollViewer Name="TrackDetailsBody" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Margin="8,0,14,6">
+                  <TextBlock Text="{Binding TrackDetailsHint}" IsVisible="{Binding ShowTrackDetailsHint}" Classes="secondary" TextWrapping="Wrap" FontSize="12" />
+                  <ItemsControl ItemsSource="{Binding SelectedTrackDetails}">
+                    <ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:TrackDetailRow">
+                      <Grid ColumnDefinitions="84,*" ColumnSpacing="6" Margin="0,1">
+                        <TextBlock Text="{Binding Label}" Classes="secondary" FontSize="12" TextWrapping="Wrap" />
+                        <ItemsControl Grid.Column="1" ItemsSource="{Binding Values}">
+                          <ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:TrackDetailValue">
+                            <Grid ColumnDefinitions="14,*,Auto" ColumnSpacing="4">
+                              <TextBlock Text="✓" IsVisible="{Binding IsAdopted}" Foreground="{DynamicResource StudioDone}" FontWeight="Bold" />
+                              <SelectableTextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" />
+                              <ItemsControl Grid.Column="2" ItemsSource="{Binding Sources}" VerticalAlignment="Top">
+                                <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="3" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:SourceBadge">
+                                  <Border Background="{Binding Color}" CornerRadius="3" Padding="4,0" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Name}" Foreground="White" FontSize="10" />
+                                  </Border>
+                                </DataTemplate></ItemsControl.ItemTemplate>
+                              </ItemsControl>
+                            </Grid>
+                          </DataTemplate></ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </Grid>
+                    </DataTemplate></ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </ScrollViewer>
+            </DockPanel>
+          </Border>
         </Grid>
       </Border>
-      <StackPanel Grid.Column="2" Spacing="6">
+      <ScrollViewer Grid.Column="4" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Spacing="6">
         <TextBlock Text="{Binding CoverHeading}" FontWeight="Bold" />
-        <Border Name="CoverFrame" Classes="cover" Height="218" Background="{DynamicResource StudioPanel}" Padding="4" CornerRadius="4"
+        <Border Name="CoverFrame" Classes="cover" Height="{Binding $self.Bounds.Width}" Background="{DynamicResource StudioPanel}" Padding="4" CornerRadius="4"
                 BorderBrush="{DynamicResource StudioLine}" BorderThickness="2" DragDrop.AllowDrop="True" Focusable="True"
                 PointerPressed="FocusCover" KeyDown="CoverKeyDown" DragDrop.DragOver="CoverDragOver"
                 DragDrop.DragLeave="CoverDragLeave" DragDrop.Drop="CoverDrop" ToolTip.Tip="{Binding CoverDropHint}"
@@ -533,6 +607,7 @@
         <TextBlock x:Name="AlbumSummaryText" Classes="secondary" Text="{Binding AlbumSummary}" IsVisible="{Binding AlbumSummary.Length}"
                    TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" FontSize="12" ToolTip.Tip="{Binding AlbumSummary}" />
       </StackPanel>
+      </ScrollViewer>
     </Grid>
     <StackPanel Grid.Row="3" Margin="14,6,14,7" Spacing="5">
       <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">

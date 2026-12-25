@@ -26,7 +26,7 @@ public sealed partial class MainWindowViewModel
     internal string? PlayerDiscId => PlayerDiscData.DiscId(toc);
     private CdDrive? offsetDrive;
 
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(IsWavSelected), nameof(CanRip), nameof(CanCustomizeTrackNames))]
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(IsWavSelected), nameof(CanRip), nameof(CanCustomizeTrackNames), nameof(EncoderSetupText))]
     [NotifyCanExecuteChangedFor(nameof(StartRipCommand), nameof(ExportCommand))]
     private int exportFormatIndex;
     [ObservableProperty, NotifyPropertyChangedFor(nameof(CoverEmbedStatus))] private bool includeCover = true;
@@ -142,6 +142,7 @@ public sealed partial class MainWindowViewModel
     }
 
     private AudioFormat? SelectedEncodingFormat => DesktopSettings.EncoderFormat(ExportFormatIndex);
+    private bool FormatNeedsFfmpeg => SelectedEncodingFormat is { } format && format is not (AudioFormat.Wav or AudioFormat.WmaLossless);
 
     internal void ApplySettings(DesktopSettings settings)
     {
@@ -184,6 +185,7 @@ public sealed partial class MainWindowViewModel
         LamePath = settings.LamePath;
         OutputDirectory = settings.OutputDirectory;
         encoding = settings.Encoding;
+        Layout = settings.Layout;
         SetProperty(ref themeId, DesktopThemes.Normalize(settings.Theme), nameof(ThemeId));
         SetLanguage(settings.Language);
         RebuildMetadata();
@@ -375,7 +377,7 @@ public sealed partial class MainWindowViewModel
             MusicCenterRecycleNotice = "";
             if (SelectedEncodingFormat is not { } format) { SetStatus("ErrorUnexpected"); return; }
             // Warn first, before other checks, the folder and reading the disc: this format cannot be saved without FFmpeg.
-            if (format is not (AudioFormat.Wav or AudioFormat.WmaLossless) && string.IsNullOrWhiteSpace(FfmpegPath) &&
+            if (FormatNeedsFfmpeg && string.IsNullOrWhiteSpace(FfmpegPath) &&
                 AutomaticallyInstalledFfmpeg is null && RequireEncoder is { } require)
             {
                 try { await require(UseLocalAppDataForFfmpeg, token); }

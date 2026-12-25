@@ -142,6 +142,16 @@ public sealed partial class MetadataCellViewModel : ObservableObject
     }.Concat(SourceChoices.Select(source => $"{source.Sources[0].Name} · {(source.Value.Length == 0 ? "—" : source.Value)}"))
         .Where(line => line.Length > 0));
 
+    /// <summary>Every distinct value as the sources wrote it, the one in use marked. A manual edit comes first.</summary>
+    internal IReadOnlyList<TrackDetailValue> FullValues()
+    {
+        var adopted = ManualValue is null ? AppliedChoice?.Value : null;
+        var values = SourceChoices.Where(choice => choice.Value.Length > 0).GroupBy(choice => choice.Display, StringComparer.Ordinal)
+            .Select(group => new TrackDetailValue(group.SelectMany(choice => choice.Sources).Distinct().ToArray(), group.Key,
+                adopted is not null && group.Any(choice => comparisonKey(choice.Value) == comparisonKey(adopted))));
+        return (ManualValue is { } manual ? values.Prepend(new([manualBadge], Present(manual), true)) : values).ToArray();
+    }
+
     internal void SetDifferenceFilter(bool value) => ShowCell = !value || HasConflict;
 
     internal void Choose(MetadataChoice choice)

@@ -201,6 +201,7 @@ public sealed partial class MainWindowViewModel
     {
         fieldChoices.Clear();
         candidateChecks.Clear();
+        SelectedTrack = null;
         lastReview = null;
         ReviewCell = null;
         SetChoicesState(null);
@@ -329,7 +330,7 @@ public sealed partial class MainWindowViewModel
     partial void OnOnlyDifferencesChanged(bool value)
     {
         foreach (var cell in cells.Values) cell.SetDifferenceFilter(value);
-        OnPropertyChanged(nameof(VisibleTracks));
+        KeepSelectedTrack(() => OnPropertyChanged(nameof(VisibleTracks)));
         OnPropertyChanged(nameof(ComparisonRows));
     }
 
@@ -508,7 +509,7 @@ public sealed partial class MainWindowViewModel
         OnPropertyChanged(nameof(AlbumFields));
         OnPropertyChanged(nameof(AdditionalFields));
         OnPropertyChanged(nameof(Tracks));
-        OnPropertyChanged(nameof(VisibleTracks));
+        KeepSelectedTrack(() => OnPropertyChanged(nameof(VisibleTracks)));
         OnPropertyChanged(nameof(Details));
         MetadataValuesChanged();
     }
@@ -533,6 +534,7 @@ public sealed partial class MainWindowViewModel
         OnPropertyChanged(nameof(DetailsButtonDescription));
         OnPropertyChanged(nameof(TrackListAlbum));
         OnPropertyChanged(nameof(MetadataReviewSummary));
+        OnPropertyChanged(nameof(ReviewJumpTip));
         OnPropertyChanged(nameof(ReviewReasons));
         OnPropertyChanged(nameof(ShowConfirmMajority));
         ConfirmMajorityCommand.NotifyCanExecuteChanged();
@@ -544,6 +546,7 @@ public sealed partial class MainWindowViewModel
         OnPropertyChanged(nameof(CanRememberChoices));
         OnPropertyChanged(nameof(PendingCount));
         OnPropertyChanged(nameof(AlbumSummary));
+        OnPropertyChanged(nameof(SelectedTrackDetails));
         RefreshExportNames();
     }
 

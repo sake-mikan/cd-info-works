@@ -67,6 +67,7 @@ internal sealed record DesktopSettings
     public string LamePath { get; init; } = "";
     public string OutputDirectory { get; init; } = "";
     public AudioEncodingOptions Encoding { get; init; } = AudioEncodingOptions.Default;
+    public WindowLayout? Layout { get; init; }
 }
 
 internal sealed class DesktopSettingsStore(string path)

@@ -108,7 +108,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     internal string? AutomaticallyInstalledFfmpeg => FindAutomaticFfmpeg(UseLocalAppDataForFfmpeg);
     internal string? FindAutomaticFfmpeg(bool useLocalAppData) => exporter?.AutomaticEncoder(useLocalAppData);
     internal string? FfmpegDownloadPath(bool useLocalAppData) => exporter?.FfmpegDownloadPath(useLocalAppData);
-    public string EncoderSetupText => encoderSetupState is null || !string.IsNullOrWhiteSpace(FfmpegPath) ? "" : Text(encoderSetupState);
+    public string EncoderSetupText => encoderSetupState is null || !FormatNeedsFfmpeg || !string.IsNullOrWhiteSpace(FfmpegPath) ? "" : Text(encoderSetupState);
     internal void ShowEncoderSetupStatus(string? key)
     {
         encoderSetupState = key;
@@ -903,6 +903,6 @@ public sealed partial class MainWindowViewModel : ObservableObject
         if (Equals(culture, next)) return;
         culture = next;
         RebuildMetadata();
-        OnPropertyChanged(string.Empty);
+        KeepSelectedTrack(() => OnPropertyChanged(string.Empty));
     }
 }

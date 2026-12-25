@@ -41,6 +41,44 @@ public partial class MainWindow
         }
     }
 
+    private (int Column, double Start, double Width, bool Moved)? columnDrag;
+
+    private void StartColumnDrag(object? sender, PointerPressedEventArgs e)
+    {
+        if (sender is not Border divider || !e.GetCurrentPoint(divider).Properties.IsLeftButtonPressed) return;
+        var headers = this.FindControl<Grid>("TrackColumnHeaders")!;
+        var column = Grid.GetColumn(divider);
+        columnDrag = (column, e.GetPosition(headers).X, headers.ColumnDefinitions[column].ActualWidth, false);
+        e.Pointer.Capture(divider);
+    }
+
+    private void DragColumn(object? sender, PointerEventArgs e)
+    {
+        if (columnDrag is not { } drag || !ReferenceEquals(e.Pointer.Captured, sender)) return;
+        var headers = this.FindControl<Grid>("TrackColumnHeaders")!;
+        var moved = e.GetPosition(headers).X - drag.Start;
+        // A double-click also moves a little; that must not count as a drag.
+        if (!drag.Moved && Math.Abs(moved) < 3) return;
+        columnDrag = drag with { Moved = true };
+        fittedTrackWidths[drag.Column] = ClampTrackWidth(Math.Round(drag.Width + moved));
+        ApplyTrackColumnWidths(headers, this.FindControl<ListBox>("TrackList")!.Scroll?.Viewport.Width ?? 0);
+    }
+
+    private void EndColumnDrag(object? sender, PointerReleasedEventArgs e)
+    {
+        if (columnDrag is not { } drag) return;
+        columnDrag = null;
+        e.Pointer.Capture(null);
+        if (!drag.Moved || DataContext is not MainWindowViewModel vm) return;
+        vm.Layout = (vm.Layout ?? new()) with
+        {
+            TrackWidths = new Dictionary<int, double>(vm.Layout?.TrackWidths ?? new Dictionary<int, double>())
+            { [drag.Column] = fittedTrackWidths[drag.Column] }
+        };
+    }
+
+    private static double ClampTrackWidth(double width) => Math.Clamp(width, 36, 1500);
+
     private void AutoFitTrackColumn(object? sender, TappedEventArgs e)
     {
         if (sender is not Border divider || DataContext is not MainWindowViewModel vm) return;

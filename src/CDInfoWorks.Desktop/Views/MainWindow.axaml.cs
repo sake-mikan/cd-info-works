@@ -21,6 +21,7 @@ public partial class MainWindow : Window
     {
         AvaloniaXamlLoader.Load(this);
         InitializeTrackColumns();
+        InitializeLayout();
         var playback = this.FindControl<Grid>("PlaybackControls")!;
         ActualThemeVariantChanged += (_, _) => UpdatePlaybackPalette();
         UpdatePlaybackPalette();
@@ -268,6 +269,13 @@ public partial class MainWindow : Window
             list.SelectedItem = track;
             list.ScrollIntoView(track);
         }
+    }
+
+    /// <summary>The review count opens the same editor as the "next item" button, on the next undecided item.</summary>
+    private void JumpToReview(object? sender, RoutedEventArgs e)
+    {
+        NextMetadataReview(sender, e);
+        if (this.FindControl<Button>("ReviewButton") is { } button) button.Flyout?.ShowAt(button);
     }
 
     private async void OpenAlbumDetails(object? sender, RoutedEventArgs e)

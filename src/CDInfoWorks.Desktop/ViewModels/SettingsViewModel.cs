@@ -348,7 +348,7 @@ public sealed partial class SettingsViewModel : ObservableObject
             PlayCompletionSound = PlayCompletionSound, EjectAfterRip = EjectAfterRip,
             OutputDirectory = root, Encoding = encoding, IndependentTest = IndependentTest,
             EvictDriveCache = EvictDriveCache, UseC2Pointers = UseC2Pointers, AlignReadOverlaps = AlignReadOverlaps,
-            OverreadDiscEdges = OverreadDiscEdges, DetectCueIndexes = DetectCueIndexes
+            OverreadDiscEdges = OverreadDiscEdges, DetectCueIndexes = DetectCueIndexes, Layout = main.Layout
         };
         return SaveAndApply(settings, offset, SwapSampleBytes);
     }

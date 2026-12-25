@@ -3,7 +3,11 @@ using System.Collections.Immutable;
 namespace CDInfoWorks.Domain.Discs;
 
 public sealed record DriveId(string Value);
-public sealed record CdDrive(DriveId Id, string DisplayName, string? Vendor, string? Model);
+public sealed record CdDrive(DriveId Id, string DisplayName, string? Vendor, string? Model)
+{
+    /// <summary>Drive letter or path and model, without the vendor, for places too narrow for <see cref="DisplayName"/>.</summary>
+    public string ShortName => string.IsNullOrWhiteSpace(Model) ? DisplayName : $"{Id.Value} {Model}";
+}
 public enum TrackKind { Audio, Data }
 // LBA is a signed sector address. Negative LBAs may represent the lead-in/pregap.
 // Audio: 75 sectors/sec, 2352 bytes/sector, 588 stereo samples/sector.
