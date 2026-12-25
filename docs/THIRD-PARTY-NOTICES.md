@@ -61,7 +61,7 @@
 - FLAC / ALAC / MP3 / AACなどはFFmpegを外部プロセスとして使います。配布ZIPにはFFmpegを入れていません。Windows x64でFFmpegが見つからない場合は、GyanのFFmpeg 9.0.2 Essentials Build（GPLv3）を配布元から取得します。SHA-256を確認し、取得したビルドのライセンスをエンコーダと同じ場所に保存します。 [FFmpegのライセンス](https://ffmpeg.org/legal.html) [Gyanの配布ページ](https://www.gyan.dev/ffmpeg/builds/) [固定版のSHA-256](https://www.gyan.dev/ffmpeg/builds/packages/ffmpeg-9.0.2-essentials_build.zip.sha256) [対応するFFmpegのソース](https://github.com/FFmpeg/FFmpeg/tree/946fcce07b)
 - 利用者が用意したLAME（LGPL）の `lame.exe` または互換の `lame_enc.dll` を設定できます。配布ZIPに含まれるLAME用実行ファイルは、利用者が指定したDLLを別プロセスで呼び出すCD Info Worksの補助プログラムです。 [LAMEのライセンス案内](https://lame.sourceforge.io/)
 - 保存済み音声のタグ編集には、TagLibSharp 2.3.0（LGPL-2.1-only、Copyright © Brian Nickel and contributors）を使います。交換可能な `TagLibSharp.dll` を別ファイルとして配置し、対応ソースとビルド手順を配布ZIP内の `docs/licenses/TagLibSharp-2.3.0/TagLibSharp-2.3.0-source.zip` に収録します。 [ライセンス原文](licenses/TagLibSharp-2.3.0/LICENSE.txt) · [上流のソース](https://github.com/mono/taglib-sharp/tree/TaglibSharp-2.3.0.0)
-- .NETのライセンスと第三者通知は、配布ZIPの `runtime/LICENSE.txt` と `runtime/ThirdPartyNotices.txt` に収録します。
+- .NETのライセンスと第三者通知は、配布ZIPの `runtime/LICENSE.txt` と `runtime/ThirdPartyNotices.txt` に収録します。Linuxテスト版では `docs/licenses/dotnet-runtime-<バージョン>` に収録します。
 - CD Info Works本体のコードには[MITライセンス](../LICENSE)を適用します。ライブラリ、外部ソフトウェア、検索結果や画像にはそれぞれの条件があります。
 
 ## 検索サービスとローカルデータ

@@ -19,9 +19,17 @@ CD Info Worksは、音楽CDの取り込み・再生、読み取り結果の照�
 
 同じページの `.sha256` でSHA-256を照合できます。インストーラーにはコード署名がないため、初回は Microsoft Defender SmartScreen の確認が出ることがあります（「詳細情報」→「実行」）。
 
-- Windows 11 x64。.NETランタイムは配布ファイルに同梱しています。
+- Windows 11 x64。.NETランタイムは配布ファイルに同梱しています。Linux（x64）は[テスト版](#linuxテスト版)があります。
 - 音楽CDの取り込み・再生には光学ドライブが必要です。
 - 曲情報やジャケット、FFmpegの自動取得にはインターネット接続を使います。AccurateRip照合とドライブ補正値の取得でも通信します。
+
+### Linuxテスト版
+
+Linux（x64）向けのテスト版 `CDInfoWorks-1.3.0-linux-x64.tar.gz` を、[v1.3.0のページ](https://github.com/sake-mikan/cd-info-works/releases/tag/v1.3.0)で配布しています。展開して `./cd-info-works` を実行します。必要なものと使い方は[Linux版の説明（英語）](packaging/linux/README-Linux.md)にあります。
+
+- 動作を確認したのは、WSL 2のUbuntu 24.04とUSB接続の光学ドライブ1台です。FLACとWAVの取り込み、曲情報の検索、AccurateRipの照合を確認しました。ほかのLinuxやドライブでは未確認です。
+- ドライブを読む権限（多くの環境では `cdrom` グループ）が必要です。FLACなどで保存するには、FFmpegをパッケージ管理ソフトで入れてください。
+- 再生、WMA Lossless、PlayerとMusic Center for PCとの連携は使えません。新しいバージョンは通知だけで、自動では更新しません。
 
 ## 使い始めるには
 
@@ -155,9 +163,11 @@ CD Info Works本体にはMITライセンスを適用しています。外部ラ�
 
 ## 今後の計画
 
-macOSやLinuxへの対応を検討しています。
+macOSへの対応を検討しています。[実機検証に協力してくれる方を募集しています](https://github.com/sake-mikan/cd-info-works/issues/1)。Linux版はテスト版の結果をもとに改善します。
 
 ## English summary
+
+A **test build for Linux x64** is on the [v1.3.0 release page](https://github.com/sake-mikan/cd-info-works/releases/tag/v1.3.0). It has been tried only on Ubuntu 24.04 under WSL 2 with one USB drive. Playback, WMA Lossless and automatic updates are not available. See the [Linux notes](packaging/linux/README-Linux.md). For macOS, we are [looking for testers](https://github.com/sake-mikan/cd-info-works/issues/1).
 
 CD Info Works is a standalone audio CD ripper, player, and tag editor for Windows 11 x64, maintained by the CD Info Master Project. It supports independent Test & Copy, PCM SHA-256 checksums, and side-by-side metadata comparison. Sources include MusicBrainz, Japanese freedb, locally saved Player 2.4 data, and the optional CD Info Master service. You can also import tags and embedded artwork from files ripped with Music Center for PC.
 

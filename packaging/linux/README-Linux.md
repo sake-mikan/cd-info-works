@@ -2,6 +2,8 @@
 
 This is a test build. The Windows version is the supported one.
 
+It has been tried on Ubuntu 24.04 under WSL 2 with one USB drive: disc lookup, ripping to FLAC and WAV, and AccurateRip verification. Other distributions and drives are untested. Reports are welcome at [GitHub Issues](https://github.com/sake-mikan/cd-info-works/issues): please include your distribution, drive model and output format, and leave out email addresses and personal folder paths.
+
 ## Run
 
 ```sh
@@ -32,4 +34,4 @@ cp cd-info-works.png ~/.local/share/icons/hicolor/128x128/apps/
 
 ## WSL
 
-WSL has no optical drives of its own. To try ripping, attach a USB drive with [usbipd-win](https://github.com/dorssel/usbipd-win), if your WSL kernel includes the USB storage and SCSI CD-ROM drivers. Everything else (track information lookup, comparison, tag editing) works without a drive.
+WSL has no optical drives of its own. To try ripping, attach a USB drive with [usbipd-win](https://github.com/dorssel/usbipd-win), which worked with the standard WSL kernel 6.6.87. Windows cannot use the drive while it is attached. Everything else (track information lookup, comparison, tag editing) works without a drive.
