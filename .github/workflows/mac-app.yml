@@ -1,0 +1,63 @@
+# Tests the app on macOS, builds the disk images and starts the app from them.
+# The runners have no CD drive; the tests read from a stand-in for one.
+name: Mac app
+on:
+  workflow_dispatch:
+  push:
+    paths: ['src/**', 'tests/**', 'packaging/macos/**', 'scripts/publish-mac.sh', '.github/workflows/mac-app.yml', '*.props', 'global.json']
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-15, runtime: osx-arm64 }
+          - { os: macos-15-intel, runtime: osx-x64 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { global-json-file: global.json }
+      - run: HOMEBREW_NO_AUTO_UPDATE=1 brew install --quiet ffmpeg
+      - run: dotnet test tests/CDInfoWorks.Tests -c Release
+      - name: Build the disk image
+        run: |
+          curl -fsSL https://github.com/sake-mikan/cd-info-works/releases/download/v1.3.0/CDInfoWorks-1.3.0-linux-x64.tar.gz |
+            tar -xzO '*/TagLibSharp-2.3.0-source.zip' > "$RUNNER_TEMP/taglib.zip"
+          echo "0aaf0dcb63c43afe9e4af5af27fa4bdd991bfa1649dfe9c2b050a81e3735c8e7  $RUNNER_TEMP/taglib.zip" | shasum -a 256 -c
+          bash scripts/publish-mac.sh ${{ matrix.runtime }} "$RUNNER_TEMP/taglib.zip" out
+      - name: Install from the image and start it
+        run: |
+          mkdir shots
+          volume=$(hdiutil attach -readonly out/*.dmg | sed -n 's:.*\(/Volumes/.*\):\1:p')
+          cp -R "$volume/CD Info Works.app" /Applications/
+          hdiutil detach -quiet "$volume"
+          codesign --verify --deep --strict '/Applications/CD Info Works.app'
+          for language in en-US ja-JP; do
+            rm -rf "$HOME/Library/Application Support/CDInfoWorks"
+            open -n '/Applications/CD Info Works.app' --args -AppleLanguages "($language)"
+            sleep 15
+            pgrep -f 'CD Info Works.app' > pid
+            screencapture -x "shots/$language.png"
+            kill $(cat pid)
+            sleep 3
+          done
+          codesign --verify --deep --strict '/Applications/CD Info Works.app'
+          ls -la "$HOME/Library/Application Support/CDInfoWorks"
+          cat "$HOME/Library/Application Support/CDInfoWorks/logs/"* 2>/dev/null || true
+          ls "$HOME/Library/Logs/DiagnosticReports" | grep -i cdinfo && exit 1 || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.runtime }}
+          path: |
+            out/*.dmg
+            out/*.sha256
+            shots
+          if-no-files-found: warn
+          compression-level: 0

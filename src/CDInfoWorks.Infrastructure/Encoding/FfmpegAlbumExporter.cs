@@ -432,6 +432,13 @@ public sealed partial class FfmpegAlbumExporter(CoverArtArchive artwork, FfmpegS
         }
     }
 
+    /// <summary>PATH, and on macOS the Homebrew and MacPorts folders, which apps started from the Finder do not have in it.</summary>
+    public static IEnumerable<string> SearchFolders()
+    {
+        var folders = (Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries);
+        return OperatingSystem.IsMacOS() ? [.. folders, "/opt/homebrew/bin", "/usr/local/bin", "/opt/local/bin"] : folders;
+    }
+
     public static string? FindEncoder(string? configured)
     {
         if (!string.IsNullOrWhiteSpace(configured))
@@ -444,7 +451,7 @@ public sealed partial class FfmpegAlbumExporter(CoverArtArchive artwork, FfmpegS
         var name = OperatingSystem.IsWindows() ? "ffmpeg.exe" : "ffmpeg";
         var bundled = Path.Combine(AppContext.BaseDirectory, "tools", name);
         if (File.Exists(bundled)) return bundled;
-        foreach (var dir in (Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator))
+        foreach (var dir in SearchFolders())
         {
             var directory = dir.Trim().Trim('"');
             if (!Path.IsPathFullyQualified(directory)) continue;

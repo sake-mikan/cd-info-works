@@ -1,6 +1,8 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             x:Class="CDInfoWorks.Desktop.App" RequestedThemeVariant="Light">
+             x:Class="CDInfoWorks.Desktop.App" Name="CD Info Works" RequestedThemeVariant="Light">
+  <!-- macOS application menu: an empty one leaves out the default "About Avalonia" and keeps Hide and Quit. -->
+  <NativeMenu.Menu><NativeMenu /></NativeMenu.Menu>
   <Application.Styles>
     <FluentTheme />
     <StyleInclude Source="avares://CDInfoWorks.Desktop/Themes/DesignTokens.axaml" />

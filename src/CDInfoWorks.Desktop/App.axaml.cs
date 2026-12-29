@@ -18,6 +18,7 @@ using CDInfoWorks.Infrastructure.Ripping;
 using CDInfoWorks.Infrastructure.Updates;
 using CDInfoWorks.Platform.Windows;
 using CDInfoWorks.Platform.Linux.Discs;
+using CDInfoWorks.Platform.Mac.Discs;
 using CDInfoWorks.Platform.Windows.Discs;
 
 namespace CDInfoWorks.Desktop;
@@ -56,15 +57,18 @@ public partial class App : Avalonia.Application
             var artwork = new CoverArtArchive(http);
             var appVersion = typeof(App).Assembly.GetName().Version!.ToString(3);
             ICdAudioSource? audioSource = OperatingSystem.IsWindows() ? new WindowsCdAudioSource() :
-                OperatingSystem.IsLinux() ? new LinuxCdAudioSource() : null;
+                OperatingSystem.IsLinux() ? new LinuxCdAudioSource() :
+                OperatingSystem.IsMacOS() ? new MacCdAudioSource() : null;
             ICdDriveService? drives = OperatingSystem.IsWindows() ? new WindowsCdDriveService() :
-                OperatingSystem.IsLinux() ? new LinuxCdDriveService() : null;
+                OperatingSystem.IsLinux() ? new LinuxCdDriveService() :
+                OperatingSystem.IsMacOS() ? new MacCdDriveService() : null;
             var ripper = audioSource is null ? null : new RepeatedReadRipper(audioSource);
             var vm = new MainWindowViewModel(drives,
                 () => CreateMusicBrainzProvider(http, appVersion), DiscIdentifiers.MusicBrainz,
                 code =>
                 {
-                    var folder = Path.Combine(AppContext.BaseDirectory, "logs");
+                    // Writing inside a macOS app bundle would break its signature.
+                    var folder = Path.Combine(OperatingSystem.IsMacOS() ? DesktopPaths.UserRoot : AppContext.BaseDirectory, "logs");
                     Directory.CreateDirectory(folder);
                     File.AppendAllText(Path.Combine(folder, "desktop.log"), $"{DateTimeOffset.UtcNow:O} {code}{Environment.NewLine}");
                 }, new FreedbJapaneseProvider(http, appVersion),
@@ -116,6 +120,10 @@ public partial class App : Avalonia.Application
             else if (OperatingSystem.IsLinux())
             {
                 vm.EjectMediaAsync = LinuxCdDriveService.EjectAsync;
+            }
+            else if (OperatingSystem.IsMacOS())
+            {
+                vm.EjectMediaAsync = MacCdDriveService.EjectAsync;
             }
             if (setup is not null)
             {
@@ -281,6 +289,5 @@ public partial class App : Avalonia.Application
     }
 
     private static string? FindOnPath(string name) =>
-        (Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries)
-            .Select(folder => Path.Combine(folder, name)).FirstOrDefault(File.Exists);
+        FfmpegAlbumExporter.SearchFolders().Select(folder => Path.Combine(folder, name)).FirstOrDefault(File.Exists);
 }

@@ -253,6 +253,13 @@
           "CDInfoWorks.Platform.Windows": "[1.0.0, )"
         }
       },
+      "cdinfoworks.platform.mac": {
+        "type": "Project",
+        "dependencies": {
+          "CDInfoWorks.Application": "[1.0.0, )",
+          "CDInfoWorks.Platform.Windows": "[1.0.0, )"
+        }
+      },
       "cdinfoworks.platform.windows": {
         "type": "Project",
         "dependencies": {

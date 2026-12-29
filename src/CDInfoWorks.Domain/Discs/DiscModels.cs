@@ -5,8 +5,10 @@ namespace CDInfoWorks.Domain.Discs;
 public sealed record DriveId(string Value);
 public sealed record CdDrive(DriveId Id, string DisplayName, string? Vendor, string? Model)
 {
+    /// <summary>False when the ID is an internal number rather than a drive letter or path.</summary>
+    public bool IdIsReadable { get; init; } = true;
     /// <summary>Drive letter or path and model, without the vendor, for places too narrow for <see cref="DisplayName"/>.</summary>
-    public string ShortName => string.IsNullOrWhiteSpace(Model) ? DisplayName : $"{Id.Value} {Model}";
+    public string ShortName => string.IsNullOrWhiteSpace(Model) || !IdIsReadable ? DisplayName : $"{Id.Value} {Model}";
 }
 public enum TrackKind { Audio, Data }
 // LBA is a signed sector address. Negative LBAs may represent the lead-in/pregap.

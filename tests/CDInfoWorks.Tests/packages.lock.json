@@ -332,6 +332,7 @@
           "CDInfoWorks.Application": "[1.0.0, )",
           "CDInfoWorks.Infrastructure": "[1.0.0, )",
           "CDInfoWorks.Platform.Linux": "[1.0.0, )",
+          "CDInfoWorks.Platform.Mac": "[1.0.0, )",
           "CDInfoWorks.Platform.Windows": "[1.0.0, )",
           "CommunityToolkit.Mvvm": "[8.4.2, )"
         }
@@ -347,6 +348,13 @@
         }
       },
       "cdinfoworks.platform.linux": {
+        "type": "Project",
+        "dependencies": {
+          "CDInfoWorks.Application": "[1.0.0, )",
+          "CDInfoWorks.Platform.Windows": "[1.0.0, )"
+        }
+      },
+      "cdinfoworks.platform.mac": {
         "type": "Project",
         "dependencies": {
           "CDInfoWorks.Application": "[1.0.0, )",

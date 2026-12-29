@@ -24,6 +24,7 @@
     <ProjectReference Include="../CDInfoWorks.Infrastructure/CDInfoWorks.Infrastructure.csproj" />
     <ProjectReference Include="../CDInfoWorks.Platform.Windows/CDInfoWorks.Platform.Windows.csproj" />
     <ProjectReference Include="../CDInfoWorks.Platform.Linux/CDInfoWorks.Platform.Linux.csproj" />
+    <ProjectReference Include="../CDInfoWorks.Platform.Mac/CDInfoWorks.Platform.Mac.csproj" />
     <PackageReference Include="Avalonia" Version="12.1.6" />
     <PackageReference Include="Avalonia.Desktop" Version="12.1.6" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.6" />

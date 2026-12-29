@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleIdentifier</key><string>com.cdinfo-master.cd-info-works</string>
+  <key>CFBundleName</key><string>CD Info Works</string>
+  <key>CFBundleDisplayName</key><string>CD Info Works</string>
+  <key>CFBundleExecutable</key><string>CDInfoWorks.Desktop</string>
+  <key>CFBundleIconFile</key><string>CDInfoWorks</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+  <key>CFBundleShortVersionString</key><string>@VERSION@</string>
+  <key>CFBundleVersion</key><string>@VERSION@</string>
+  <key>LSMinimumSystemVersion</key><string>14.0</string>
+  <key>LSApplicationCategoryType</key><string>public.app-category.music</string>
+  <key>NSHighResolutionCapable</key><true/>
+  <key>NSHumanReadableCopyright</key><string>Copyright (c) 2026 CD Info Master Project</string>
+  <key>NSRemovableVolumesUsageDescription</key><string>CD Info Works reads audio CDs.</string>
+</dict>
+</plist>
