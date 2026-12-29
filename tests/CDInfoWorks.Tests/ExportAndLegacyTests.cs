@@ -18,6 +18,7 @@ public sealed class ExportAndLegacyTests
     [Fact]
     public async Task RemovingConfirmedFfmpegCopiesIsLimitedToTheAppDataCachePaths()
     {
+        if (!OperatingSystem.IsWindows()) return; // FFmpeg is only downloaded on Windows.
         var directory = Directory.CreateTempSubdirectory("cdinfoworks-ffmpeg-remove-");
         try
         {

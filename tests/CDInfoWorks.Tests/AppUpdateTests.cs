@@ -186,6 +186,7 @@ public sealed class AppUpdateTests
     [Fact]
     public void AFailedInstallRestoresThePreviousVersion()
     {
+        if (!OperatingSystem.IsWindows()) return; // The app installs its own updates, and open files block it, only on Windows.
         using var work = new TemporaryFolder();
         var target = Installation(Path.Combine(work.Path, "app"), "old");
         Write(target, "runtime/host/old.dll", "old runtime");

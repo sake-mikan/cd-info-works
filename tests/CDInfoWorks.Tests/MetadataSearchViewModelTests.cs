@@ -378,6 +378,7 @@ public sealed class MetadataSearchViewModelTests
     public async Task BulkChangesAreUndoneOneStepAtATimeAndReturnEarlierPicks()
     {
         var vm = await Ready(new Provider());
+        if (vm.Language != "ja") vm.ToggleLanguageCommand.Execute(null);
         var release = Candidates()[0];
         var key = new FieldKey(MetadataField.TrackTitle, 1);
         var label = new FieldKey(MetadataField.Label);

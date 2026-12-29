@@ -150,10 +150,10 @@ public sealed class MacCdDriveService : ICdDriveService
         {
             var errors = process.StandardError.ReadToEndAsync(limit.Token);
             var output = process.StandardOutput.ReadToEndAsync(limit.Token).GetAwaiter().GetResult();
-            errors.GetAwaiter().GetResult();
+            var message = errors.GetAwaiter().GetResult().Trim();
             process.WaitForExitAsync(limit.Token).GetAwaiter().GetResult();
             return process.ExitCode == 0 ? output
-                : throw new CdDriveException(CdDriveError.IoFailure, $"{program} failed.", process.ExitCode);
+                : throw new CdDriveException(CdDriveError.IoFailure, $"{program} failed: {message}", process.ExitCode);
         }
         catch (OperationCanceledException)
         {
