@@ -11,6 +11,9 @@ public static class MetadataComparison
     // "グシミヤギ ヒデユキ (Hifumi,inc.)" or "Team.Luna (近藤玲奈, 菅沼千紗)" contain commas themselves.
     private static readonly Regex NameSeparator = new(@"\s*;\s*|,\s+|\s+/\s+|、", RegexOptions.CultureInvariant);
 
+    // Sources write "Song A / Song B" and "Song A/Song B" for the same title. NFKC has already made "／" a "/".
+    private static readonly Regex TitleSlash = new(@"\s*/\s*", RegexOptions.CultureInvariant);
+
     public static bool IsNameList(MetadataField field) => field is MetadataField.AlbumArtist or MetadataField.TrackArtist
         or MetadataField.Lyricist or MetadataField.Composer or MetadataField.Arranger or MetadataField.Label
         or MetadataField.AlbumArtistSort or MetadataField.ArtistSort or MetadataField.ComposerSort;
@@ -31,6 +34,8 @@ public static class MetadataComparison
             var names = NameSeparator.Split(normalized).Select(Words).Where(name => name.Length > 0);
             return string.Join((char)0x1F, ignoreNameOrder ? names.Order(StringComparer.Ordinal) : names);
         }
+        if (field is MetadataField.AlbumTitle or MetadataField.TrackTitle or MetadataField.AlbumSort or MetadataField.TitleSort)
+            normalized = TitleSlash.Replace(normalized, "/");
         return Words(normalized);
     }
 

@@ -87,7 +87,7 @@ public static partial class ExportNaming
             var key = match.Groups[1].Value.ToLowerInvariant();
             var pad = match.Groups[2].Value;
             if (pad.Length != 0 && key is not ("track" or "totaltracks" or "disc" or "totaldiscs")) throw InvalidTemplate();
-            return key switch
+            var value = key switch
             {
                 "album" => Get(MetadataField.AlbumTitle) ?? "Unknown Album",
                 "albumartist" => Get(MetadataField.AlbumArtist) ?? "Unknown Artist",
@@ -105,6 +105,9 @@ public static partial class ExportNaming
                 "format" => format == AudioFormat.LameMp3 ? "MP3" : format.ToString().ToUpperInvariant(),
                 _ => throw InvalidTemplate()
             };
+            // "Song A / Song B" becomes "Song A_Song B": the spaces only belong to the separator in titles and tags.
+            // Only values are changed, so spaces written in the template itself stay.
+            return SpacedSlash().Replace(value, "$1");
         });
         var safe = ReplaceInvalidCharacters(expanded, useFullWidthCharacters).Trim().TrimEnd('.', ' ');
         if (safe.Length > 110)
@@ -134,4 +137,7 @@ public static partial class ExportNaming
 
     [GeneratedRegex(@"\{([A-Za-z]+)(?::(0{1,4}))?\}", RegexOptions.CultureInvariant)]
     private static partial Regex TokenPattern();
+
+    [GeneratedRegex(@"\s+([/／])\s+", RegexOptions.CultureInvariant)]
+    private static partial Regex SpacedSlash();
 }
