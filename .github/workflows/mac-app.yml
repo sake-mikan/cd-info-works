@@ -4,6 +4,7 @@ name: Mac app
 on:
   workflow_dispatch:
   push:
+    branches-ignore: [main] # changes are tested on their own branch first
     paths: ['src/**', 'tests/**', 'packaging/macos/**', 'scripts/publish-mac.sh', '.github/workflows/mac-app.yml', '*.props', 'global.json']
 permissions:
   contents: read
