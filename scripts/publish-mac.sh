@@ -43,6 +43,8 @@ mkdir "$resources/docs/licenses/dotnet-runtime-$runtime_version"
 cp "$runtime_pack/LICENSE.TXT" "$runtime_pack/THIRD-PARTY-NOTICES.TXT" "$resources/docs/licenses/dotnet-runtime-$runtime_version/"
 
 # Ad-hoc signature: Apple silicon does not start unsigned code. Inner files first, then the bundle.
+# Microsoft's timestamped signatures are removed first: replacing one failed with "timestamps differ".
+find "$code" -type f \( -name '*.dylib' -o -name createdump \) -exec codesign --remove-signature {} \;
 find "$code" -type f ! -name CDInfoWorks.Desktop -print0 | xargs -0 codesign --force --sign - --timestamp=none
 codesign --force --sign - --timestamp=none "$app"
 codesign --verify --deep --strict "$app"
