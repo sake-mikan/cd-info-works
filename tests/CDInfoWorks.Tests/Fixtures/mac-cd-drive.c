@@ -6,6 +6,7 @@
 #include <IOKit/storage/IOCDMediaBSDClient.h>
 
 enum { LEAD_OUT = 1500, TRACK_2 = 600, INDEX_1 = 640 }; // sectors; track 2 has a pregap of 40
+enum { C2_SIZE = 294, SUBCHANNEL_SIZE = 96 }; // only in the table of IOCDTypes.h, without names
 static uint8_t bcd(int n) { return (uint8_t)(n / 10 * 16 + n % 10); }
 
 int open(const char *path, int flags, ...) {
@@ -36,8 +37,8 @@ int ioctl(int fd, unsigned long request, ...) {
     if (request != DKIOCCDREAD) { errno = ENOTTY; return -1; }
     uint32_t size = 0;
     if (r->sectorArea & kCDSectorAreaUser) size += kCDSectorSizeCDDA;
-    if (r->sectorArea & kCDSectorAreaErrorFlags) size += kCDSectorSizeErrorFlags;
-    if (r->sectorArea & kCDSectorAreaSubChannel) size += kCDSectorSizeSubChannel;
+    if (r->sectorArea & kCDSectorAreaErrorFlags) size += C2_SIZE;
+    if (r->sectorArea & kCDSectorAreaSubChannel) size += SUBCHANNEL_SIZE;
     if (r->sectorType != kCDSectorTypeCDDA || !size || r->offset % size || r->bufferLength % size) { errno = EINVAL; return -1; }
     uint32_t count = r->bufferLength / size;
     uint64_t lba = r->offset / size;
@@ -50,11 +51,11 @@ int ioctl(int fd, unsigned long request, ...) {
             memcpy(out, &v, 4); out += 4;
         }
         if (r->sectorArea & kCDSectorAreaErrorFlags) {
-            memset(out, 0, kCDSectorSizeErrorFlags);
+            memset(out, 0, C2_SIZE);
             if (lba == 100) out[293] = 1;
-            out += kCDSectorSizeErrorFlags;
+            out += C2_SIZE;
         }
-        if (r->sectorArea & kCDSectorAreaSubChannel) { subchannel(out, (int)lba); out += kCDSectorSizeSubChannel; }
+        if (r->sectorArea & kCDSectorAreaSubChannel) { subchannel(out, (int)lba); out += SUBCHANNEL_SIZE; }
     }
     r->bufferLength = count * size;
     return 0;
